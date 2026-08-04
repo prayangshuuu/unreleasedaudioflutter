@@ -1,0 +1,70 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'core/auth/auth_provider.dart';
+import 'core/auth/auth_state.dart';
+import 'core/router/app_router.dart';
+import 'core/theme/app_theme.dart';
+
+void main() {
+  runApp(const ProviderScope(child: TrackFlowApp()));
+}
+
+class TrackFlowApp extends ConsumerWidget {
+  const TrackFlowApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Session restoration (reading the stored token, validating it against
+    // /auth/me) is async. The router — and everything inside it, including
+    // the bottom-nav shell, which builds all four tabs eagerly — must not
+    // exist yet while that's in flight: screens throughout the app assume
+    // `authProviderUserOrThrow` is safe to read unconditionally once they're
+    // on screen. Gating construction of the router itself on auth status
+    // having left `initial` guarantees that's always true, rather than
+    // relying on redirect timing alone.
+    final authStatus = ref.watch(authProvider.select((s) => s.status));
+
+    if (authStatus == AuthStatus.initial) {
+      return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.system,
+        home: const _BootLoadingScreen(),
+      );
+    }
+
+    final router = ref.watch(goRouterProvider);
+
+    return MaterialApp.router(
+      title: 'TrackFlow',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
+      routerConfig: router,
+    );
+  }
+}
+
+class _BootLoadingScreen extends StatelessWidget {
+  const _BootLoadingScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.graphic_eq_rounded, size: 56, color: theme.colorScheme.primary),
+            const SizedBox(height: 16),
+            const CircularProgressIndicator(),
+          ],
+        ),
+      ),
+    );
+  }
+}
