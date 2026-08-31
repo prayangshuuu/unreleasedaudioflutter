@@ -29,7 +29,7 @@ class AuthRepository {
   Future<LoginResult> login({
     required String email,
     required String password,
-    String deviceName = 'trackflow-mobile',
+    String deviceName = 'unreleasedaudio-mobile',
   }) async {
     final data = await _client.post('/auth/login', data: {
       'email': email,
@@ -57,8 +57,8 @@ class AuthRepository {
   }) async {
     final data = await _client.post('/auth/two-factor-challenge', data: {
       'challenge_token': challengeToken,
-      if (code != null) 'code': code,
-      if (recoveryCode != null) 'recovery_code': recoveryCode,
+      'code': ?code,
+      'recovery_code': ?recoveryCode,
     }) as Map<String, dynamic>;
 
     return LoginResult.authenticated(

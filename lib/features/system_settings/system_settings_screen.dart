@@ -207,7 +207,7 @@ class _SettingsBodyState extends ConsumerState<_SettingsBody> {
   Future<void> _exportSettings() => _run('export', () async {
         final settings = await ref.read(systemSettingsRepositoryProvider).export();
         final dir = await getTemporaryDirectory();
-        final file = File('${dir.path}/trackflow-settings-export.json');
+        final file = File('${dir.path}/unreleasedaudio-settings-export.json');
         await file.writeAsString(const JsonEncoder.withIndent('  ').convert(settings));
         await OpenFilex.open(file.path);
       });

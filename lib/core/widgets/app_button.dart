@@ -24,15 +24,22 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final child = isLoading
-        ? const InlineSpinner()
-        : icon != null
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [Icon(icon, size: 18), const SizedBox(width: 8), Text(label)],
-              )
-            : Text(label);
+    final child = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 180),
+      transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
+      child: isLoading
+          ? const InlineSpinner(key: ValueKey('spinner'))
+          : KeyedSubtree(
+              key: const ValueKey('label'),
+              child: icon != null
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [Icon(icon, size: 18), const SizedBox(width: 8), Text(label)],
+                    )
+                  : Text(label),
+            ),
+    );
 
     final button = ElevatedButton(
       onPressed: isLoading ? null : onPressed,
@@ -65,15 +72,25 @@ class AppOutlinedButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final child = isLoading
-        ? InlineSpinner(color: Theme.of(context).colorScheme.primary)
-        : icon != null
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [Icon(icon, size: 18), const SizedBox(width: 8), Text(label)],
-              )
-            : Text(label);
+    final child = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 180),
+      transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
+      child: isLoading
+          ? KeyedSubtree(
+              key: const ValueKey('spinner'),
+              child: InlineSpinner(color: Theme.of(context).colorScheme.primary),
+            )
+          : KeyedSubtree(
+              key: const ValueKey('label'),
+              child: icon != null
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [Icon(icon, size: 18), const SizedBox(width: 8), Text(label)],
+                    )
+                  : Text(label),
+            ),
+    );
 
     final button = OutlinedButton(
       onPressed: isLoading ? null : onPressed,

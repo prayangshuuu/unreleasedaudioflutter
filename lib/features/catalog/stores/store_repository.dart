@@ -30,7 +30,7 @@ class StoreRepository {
   }) async {
     final fields = <String, dynamic>{
       'name': name,
-      if (description != null) 'description': description,
+      'description': ?description,
       'supports_download': supportsDownload ? '1' : '0',
       'supports_streaming': supportsStreaming ? '1' : '0',
       'active': active ? '1' : '0',
@@ -56,7 +56,7 @@ class StoreRepository {
   }) async {
     final fields = <String, dynamic>{
       'name': name,
-      if (description != null) 'description': description,
+      'description': ?description,
       'supports_download': supportsDownload ? '1' : '0',
       'supports_streaming': supportsStreaming ? '1' : '0',
       'active': active ? '1' : '0',

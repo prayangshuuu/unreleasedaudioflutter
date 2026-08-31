@@ -7,11 +7,11 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
 void main() {
-  runApp(const ProviderScope(child: TrackFlowApp()));
+  runApp(const ProviderScope(child: UnreleasedAudioApp()));
 }
 
-class TrackFlowApp extends ConsumerWidget {
-  const TrackFlowApp({super.key});
+class UnreleasedAudioApp extends ConsumerWidget {
+  const UnreleasedAudioApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,6 +27,7 @@ class TrackFlowApp extends ConsumerWidget {
 
     if (authStatus == AuthStatus.initial) {
       return MaterialApp(
+        title: 'UnreleasedAudio',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
@@ -38,7 +39,7 @@ class TrackFlowApp extends ConsumerWidget {
     final router = ref.watch(goRouterProvider);
 
     return MaterialApp.router(
-      title: 'TrackFlow',
+      title: 'UnreleasedAudio',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
@@ -53,16 +54,26 @@ class _BootLoadingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.graphic_eq_rounded, size: 56, color: theme.colorScheme.primary),
-            const SizedBox(height: 16),
-            const CircularProgressIndicator(),
-          ],
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeOut,
+          builder: (context, value, child) => Opacity(opacity: value, child: child),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                isDark ? 'assets/images/logo_dark.png' : 'assets/images/logo_white.png',
+                height: 48,
+                fit: BoxFit.contain,
+              ),
+              const SizedBox(height: 24),
+              const CircularProgressIndicator(),
+            ],
+          ),
         ),
       ),
     );

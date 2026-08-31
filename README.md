@@ -1,17 +1,42 @@
-# trackflow_mobile
+# UnreleasedAudio — Mobile & Desktop App
 
-A new Flutter project.
+The official Flutter client for [UnreleasedAudio](https://unreleasedaudio.com) — a
+premium music distribution and label-management platform. It talks to the
+UnreleasedAudio Laravel REST API (Sanctum bearer tokens) and runs on Android,
+iOS, web, macOS, Windows, and Linux from a single codebase.
+
+## Configuration
+
+The app points at the production API by default:
+
+```
+https://unreleasedaudio.com/api/v1
+```
+
+Override the base URL at build/run time with a dart-define, e.g. for local
+development against a Laravel instance:
+
+```bash
+flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
+```
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+flutter run          # pick a device/emulator
+flutter analyze      # static analysis
+flutter test         # unit/widget tests
+```
 
-A few resources to get you started if this is your first Flutter project:
+## Project Layout
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- `lib/core/` — API client, auth, routing, theme, shared widgets.
+- `lib/features/` — feature modules (releases, tracks, artists, labels,
+  financial, smart links, tickets, webhooks, admin, etc.), each with its own
+  models, repository, and screens mirroring the REST API resources.
+- `lib/main.dart` — app entry point.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Learn More
+
+- [Flutter documentation](https://docs.flutter.dev/)

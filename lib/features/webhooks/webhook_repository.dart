@@ -36,9 +36,9 @@ class WebhookRepository {
 
   Future<Webhook> update(int id, {String? url, List<String>? events, bool? isActive}) async {
     final data = await _client.patch('/webhooks/$id', data: {
-      if (url != null) 'url': url,
-      if (events != null) 'events': events,
-      if (isActive != null) 'is_active': isActive,
+      'url': ?url,
+      'events': ?events,
+      'is_active': ?isActive,
     });
     return Webhook.fromJson(data as Map<String, dynamic>);
   }

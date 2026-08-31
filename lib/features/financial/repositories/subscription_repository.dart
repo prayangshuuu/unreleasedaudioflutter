@@ -79,9 +79,9 @@ class SubscriptionRepository {
     final data = await _client.post('/admin/subscriptions/$userId', data: {
       'plan_id': planId,
       'status': status,
-      if (startsAt != null) 'starts_at': startsAt,
-      if (endsAt != null) 'ends_at': endsAt,
-      if (trialEndsAt != null) 'trial_ends_at': trialEndsAt,
+      'starts_at': ?startsAt,
+      'ends_at': ?endsAt,
+      'trial_ends_at': ?trialEndsAt,
     });
     return Subscription.fromJson(data as Map<String, dynamic>);
   }

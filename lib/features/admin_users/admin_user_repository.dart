@@ -38,7 +38,7 @@ class AdminUserRepository {
       'email': email,
       'password': password,
       'password_confirmation': password,
-      if (role != null) 'role': role,
+      'role': ?role,
       'email_verified': emailVerified,
       if (newLabelName != null && newLabelName.trim().isNotEmpty) 'new_label_name': newLabelName.trim(),
     });
@@ -60,7 +60,7 @@ class AdminUserRepository {
         'password': password,
         'password_confirmation': password,
       },
-      if (role != null) 'role': role,
+      'role': ?role,
       'email_verified': emailVerified,
     });
     return AdminUser.fromJson(data as Map<String, dynamic>);

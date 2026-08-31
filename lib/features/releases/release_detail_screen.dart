@@ -19,15 +19,11 @@ final _releaseDetailProvider = FutureProvider.autoDispose.family<ReleaseModel, S
   return ref.watch(releaseRepositoryProvider).show(id);
 });
 
-final _releaseExpensesProvider = FutureProvider.autoDispose.family<List<ExpenseModel>, String>((ref, id) {
-  return ref.watch(releaseRepositoryProvider).expenses(id);
-});
-
 final _artistsLookupProvider = FutureProvider.autoDispose<List<LookupItem>>((ref) {
   return ref.watch(catalogLookupRepositoryProvider).artists();
 });
 
-const _tabTitles = ['Info', 'Tracks', 'Artists', 'Artwork', 'Checklist', 'Expenses'];
+const _tabTitles = ['Info', 'Tracks', 'Artists', 'Artwork', 'Checklist'];
 const _adminTabTitle = 'Admin';
 
 class ReleaseDetailScreen extends ConsumerStatefulWidget {
@@ -106,7 +102,6 @@ class _ReleaseDetailScreenState extends ConsumerState<ReleaseDetailScreen> with 
                   _ArtistsTab(releaseId: release.id),
                   _ArtworkTab(releaseId: release.id, artworkUrl: release.artworkUrl, onChanged: _refresh),
                   _ChecklistTab(releaseId: release.id),
-                  _ExpensesTab(releaseId: release.id),
                   if (user.isAdmin) _AdminTab(release: release, onChanged: _refresh),
                 ],
               ),
@@ -172,8 +167,8 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
   @override
   Widget build(BuildContext context) {
     final release = widget.release;
-    return AbsorbPointer(
-      absorbing: _busy,
+    return BusyOverlay(
+      busy: _busy,
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -322,8 +317,8 @@ class _ArtistsTabState extends ConsumerState<_ArtistsTab> {
     return AsyncValueView(
       value: artistsAsync,
       onRetry: () => ref.invalidate(_artistsLookupProvider),
-      data: (artists) => AbsorbPointer(
-        absorbing: _busy,
+      data: (artists) => BusyOverlay(
+        busy: _busy,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -438,8 +433,8 @@ class _ArtworkTabState extends ConsumerState<_ArtworkTab> {
 
   @override
   Widget build(BuildContext context) {
-    return AbsorbPointer(
-      absorbing: _busy,
+    return BusyOverlay(
+      busy: _busy,
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -500,8 +495,8 @@ class _ChecklistTabState extends ConsumerState<_ChecklistTab> {
 
   @override
   Widget build(BuildContext context) {
-    return AbsorbPointer(
-      absorbing: _busy,
+    return BusyOverlay(
+      busy: _busy,
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -523,143 +518,6 @@ class _ChecklistTabState extends ConsumerState<_ChecklistTab> {
           const SizedBox(height: 16),
           AppButton(label: 'Save checklist', isLoading: _busy, onPressed: _submit),
         ],
-      ),
-    );
-  }
-}
-
-// ─── Expenses tab ────────────────────────────────────────────────────────
-
-class _ExpensesTab extends ConsumerWidget {
-  final String releaseId;
-
-  const _ExpensesTab({required this.releaseId});
-
-  Future<void> _addExpense(BuildContext context, WidgetRef ref) async {
-    final descController = TextEditingController();
-    final amountController = TextEditingController();
-    var type = expenseTypes.first;
-    var date = DateTime.now();
-
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('Record expense'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              DropdownButtonFormField<String>(
-                initialValue: type,
-                decoration: const InputDecoration(labelText: 'Type'),
-                items: expenseTypes.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
-                onChanged: (v) => setDialogState(() => type = v ?? type),
-              ),
-              TextField(controller: descController, decoration: const InputDecoration(labelText: 'Description')),
-              TextField(
-                controller: amountController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Amount'),
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Date incurred'),
-                subtitle: Text(AppFormatters.date(date.toIso8601String())),
-                onTap: () async {
-                  final picked = await showDatePicker(
-                    context: dialogContext,
-                    initialDate: date,
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime(2100),
-                  );
-                  if (picked != null) setDialogState(() => date = picked);
-                },
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Save')),
-          ],
-        ),
-      ),
-    );
-
-    if (saved != true) return;
-    final amount = double.tryParse(amountController.text.trim());
-    if (amount == null || descController.text.trim().isEmpty) {
-      if (context.mounted) showAppSnackBar(context, 'Enter a valid description and amount.', isError: true);
-      return;
-    }
-
-    try {
-      await ref.read(releaseRepositoryProvider).storeExpense(
-            releaseId,
-            type: type,
-            description: descController.text.trim(),
-            amount: amount,
-            dateIncurred: '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
-          );
-      ref.invalidate(_releaseExpensesProvider(releaseId));
-      if (context.mounted) showAppSnackBar(context, 'Expense recorded.');
-    } on ApiException catch (e) {
-      if (context.mounted) showAppSnackBar(context, e.message, isError: true);
-    }
-  }
-
-  Future<void> _deleteExpense(BuildContext context, WidgetRef ref, ExpenseModel expense) async {
-    final confirmed = await confirmDialog(
-      context,
-      title: 'Delete expense',
-      message: 'Delete "${expense.description}"?',
-      confirmLabel: 'Delete',
-    );
-    if (!confirmed) return;
-    try {
-      await ref.read(releaseRepositoryProvider).destroyExpense(releaseId, expense.id);
-      ref.invalidate(_releaseExpensesProvider(releaseId));
-      if (context.mounted) showAppSnackBar(context, 'Expense removed.');
-    } on ApiException catch (e) {
-      if (context.mounted) showAppSnackBar(context, e.message, isError: true);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final expensesAsync = ref.watch(_releaseExpensesProvider(releaseId));
-
-    return Scaffold(
-      body: AsyncValueView(
-        value: expensesAsync,
-        onRetry: () => ref.invalidate(_releaseExpensesProvider(releaseId)),
-        isEmpty: (data) => data.isEmpty,
-        emptyBuilder: (context) => const EmptyState(icon: Icons.receipt_long_outlined, title: 'No expenses recorded'),
-        data: (expenses) => ListView.separated(
-          padding: const EdgeInsets.all(16),
-          itemCount: expenses.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 8),
-          itemBuilder: (context, index) {
-            final expense = expenses[index];
-            return Card(
-              child: ListTile(
-                title: Text(expense.description),
-                subtitle: Text('${expense.type} · ${AppFormatters.date(expense.dateIncurred)}'),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(AppFormatters.currency(expense.amount)),
-                    if (expense.canDelete)
-                      IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => _deleteExpense(context, ref, expense)),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _addExpense(context, ref),
-        child: const Icon(Icons.add),
       ),
     );
   }
@@ -722,8 +580,8 @@ class _AdminTabState extends ConsumerState<_AdminTab> {
     final repo = ref.read(releaseRepositoryProvider);
     final id = widget.release.id;
 
-    return AbsorbPointer(
-      absorbing: _busy,
+    return BusyOverlay(
+      busy: _busy,
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [

@@ -36,12 +36,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final TokenStorage _tokenStorage;
 
   AuthNotifier({
-    required AuthRepository repository,
-    required TokenStorage tokenStorage,
+    required this._repository,
+    required this._tokenStorage,
     required ApiClient apiClient,
-  })  : _repository = repository,
-        _tokenStorage = tokenStorage,
-        super(const AuthState()) {
+  })  : super(const AuthState()) {
     apiClient.unauthorizedStream.listen((_) => _forceLogout());
     _restoreSession();
   }

@@ -42,7 +42,7 @@ class PlanRepository {
       'max_artists': maxArtists,
       'max_releases': maxReleases,
       'max_users': maxUsers,
-      if (assignRoleOnPurchase != null) 'assign_role_on_purchase': assignRoleOnPurchase,
+      'assign_role_on_purchase': ?assignRoleOnPurchase,
     });
     return PlanModel.fromJson(data as Map<String, dynamic>);
   }
@@ -68,7 +68,7 @@ class PlanRepository {
       'max_artists': maxArtists,
       'max_releases': maxReleases,
       'max_users': maxUsers,
-      if (assignRoleOnPurchase != null) 'assign_role_on_purchase': assignRoleOnPurchase,
+      'assign_role_on_purchase': ?assignRoleOnPurchase,
     });
     return PlanModel.fromJson(data as Map<String, dynamic>);
   }

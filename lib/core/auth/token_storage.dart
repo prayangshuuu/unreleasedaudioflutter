@@ -2,7 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Persists the Sanctum bearer token across app restarts.
 class TokenStorage {
-  static const _tokenKey = 'trackflow_auth_token';
+  static const _tokenKey = 'unreleasedaudio_auth_token';
 
   final FlutterSecureStorage _storage;
 

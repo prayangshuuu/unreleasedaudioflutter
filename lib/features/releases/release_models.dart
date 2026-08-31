@@ -58,39 +58,6 @@ class ReleaseModel {
   String get displayType => type == 'ep' ? 'EP' : (type.isEmpty ? '' : '${type[0].toUpperCase()}${type.substring(1)}');
 }
 
-/// Raw `Expense` model (no API Resource — see `ReleaseApiController::expenses`).
-class ExpenseModel {
-  final int id;
-  final String type; // marketing | advance | production | other
-  final String description;
-  final double amount;
-  final double amountRecouped;
-  final bool isFullyRecouped;
-  final String? dateIncurred;
-
-  ExpenseModel({
-    required this.id,
-    required this.type,
-    required this.description,
-    required this.amount,
-    this.amountRecouped = 0,
-    this.isFullyRecouped = false,
-    this.dateIncurred,
-  });
-
-  factory ExpenseModel.fromJson(Map<String, dynamic> json) => ExpenseModel(
-        id: json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? '') ?? 0,
-        type: json['type']?.toString() ?? 'other',
-        description: json['description']?.toString() ?? '',
-        amount: double.tryParse(json['amount']?.toString() ?? '') ?? 0,
-        amountRecouped: double.tryParse(json['amount_recouped']?.toString() ?? '') ?? 0,
-        isFullyRecouped: json['is_fully_recouped'] as bool? ?? false,
-        dateIncurred: json['date_incurred']?.toString(),
-      );
-
-  bool get canDelete => amountRecouped <= 0;
-}
-
 /// A row for the release_artists[] array sent to `storeArtists`.
 class ReleaseArtistInput {
   final String artistId;
@@ -104,7 +71,6 @@ class ReleaseArtistInput {
 
 const releaseTypes = ['single', 'ep', 'album'];
 const releaseAdminStatuses = ['draft', 'submitted', 'approved', 'live', 'rejected', 'takedown'];
-const expenseTypes = ['marketing', 'advance', 'production', 'other'];
 const releaseArtistRoles = ['primary', 'featuring', 'remixer'];
 
 /// ─── Release Transfer (import from Spotify / Apple Music) ──────────────────

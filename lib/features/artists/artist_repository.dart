@@ -37,7 +37,7 @@ class ArtistRepository {
       'name': name,
       if (spotifyId != null && spotifyId.isNotEmpty) 'spotify_id': spotifyId,
       if (imageUrl != null && imageUrl.isNotEmpty) 'image_url': imageUrl,
-      if (ownerId != null) 'owner_id': ownerId,
+      'owner_id': ?ownerId,
     });
     return ArtistModel.fromJson(data as Map<String, dynamic>);
   }

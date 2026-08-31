@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.trackflow" "\0"
-            VALUE "FileDescription", "trackflow_mobile" "\0"
+            VALUE "CompanyName", "UnreleasedAudio" "\0"
+            VALUE "FileDescription", "UnreleasedAudio" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "trackflow_mobile" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.trackflow. All rights reserved." "\0"
-            VALUE "OriginalFilename", "trackflow_mobile.exe" "\0"
-            VALUE "ProductName", "trackflow_mobile" "\0"
+            VALUE "InternalName", "UnreleasedAudio" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 UnreleasedAudio. All rights reserved." "\0"
+            VALUE "OriginalFilename", "unreleased_audio.exe" "\0"
+            VALUE "ProductName", "UnreleasedAudio" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

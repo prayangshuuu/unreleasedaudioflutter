@@ -6,7 +6,7 @@ class TicketUserRef {
   TicketUserRef({required this.id, required this.name});
 
   factory TicketUserRef.fromJson(Map<String, dynamic> json) => TicketUserRef(
-        id: json['id'] as int,
+        id: json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? '') ?? 0,
         name: json['name']?.toString() ?? '',
       );
 }
@@ -27,10 +27,14 @@ class TicketMessage {
   });
 
   factory TicketMessage.fromJson(Map<String, dynamic> json) => TicketMessage(
-        id: json['id'] as int,
-        ticketId: json['ticket_id'] as int,
+        id: json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? '') ?? 0,
+        ticketId: json['ticket_id'] is int
+            ? json['ticket_id'] as int
+            : int.tryParse(json['ticket_id']?.toString() ?? '') ?? 0,
         content: json['content']?.toString() ?? '',
-        user: json['user'] != null ? TicketUserRef.fromJson(json['user'] as Map<String, dynamic>) : null,
+        user: json['user'] is Map<String, dynamic>
+            ? TicketUserRef.fromJson(json['user'] as Map<String, dynamic>)
+            : null,
         createdAt: json['created_at'] != null ? DateTime.tryParse(json['created_at'].toString()) : null,
       );
 }
@@ -61,16 +65,20 @@ class Ticket {
   });
 
   factory Ticket.fromJson(Map<String, dynamic> json) => Ticket(
-        id: json['id'] as int,
+        id: json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? '') ?? 0,
         subject: json['subject']?.toString() ?? '',
         category: json['category']?.toString() ?? '',
         priority: json['priority']?.toString() ?? '',
         status: json['status']?.toString() ?? '',
-        user: json['user'] != null ? TicketUserRef.fromJson(json['user'] as Map<String, dynamic>) : null,
-        assignedTo:
-            json['assigned_to'] != null ? TicketUserRef.fromJson(json['assigned_to'] as Map<String, dynamic>) : null,
+        user: json['user'] is Map<String, dynamic>
+            ? TicketUserRef.fromJson(json['user'] as Map<String, dynamic>)
+            : null,
+        assignedTo: json['assigned_to'] is Map<String, dynamic>
+            ? TicketUserRef.fromJson(json['assigned_to'] as Map<String, dynamic>)
+            : null,
         messages: (json['messages'] as List?)
-                ?.map((e) => TicketMessage.fromJson(e as Map<String, dynamic>))
+                ?.whereType<Map<String, dynamic>>()
+                .map((e) => TicketMessage.fromJson(e))
                 .toList() ??
             const [],
         createdAt: json['created_at'] != null ? DateTime.tryParse(json['created_at'].toString()) : null,

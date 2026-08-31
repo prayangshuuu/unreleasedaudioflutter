@@ -45,7 +45,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
   String _price(PlanModel plan) {
     final monthly = plan.monthlyPrice != null ? '\$${plan.monthlyPrice!.toStringAsFixed(2)}/mo' : null;
     final yearly = plan.yearlyPrice != null ? '\$${plan.yearlyPrice!.toStringAsFixed(2)}/yr' : null;
-    return [if (monthly != null) monthly, if (yearly != null) yearly].join(' · ');
+    return [?monthly, ?yearly].join(' · ');
   }
 
   @override

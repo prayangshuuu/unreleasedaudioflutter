@@ -49,7 +49,7 @@ class _ReleaseListScreenState extends ConsumerState<ReleaseListScreen> {
                 crossAxisCount: 2,
                 mainAxisSpacing: 20,
                 crossAxisSpacing: 16,
-                childAspectRatio: 0.72,
+                childAspectRatio: 0.62,
               ),
               itemBuilder: (context, release) => _ReleaseGridTile(release: release),
             ),
@@ -126,6 +126,14 @@ class _ReleaseGridTile extends StatelessWidget {
                           : ColoredBox(
                               color: theme.colorScheme.surfaceContainerHighest,
                               child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                            ),
+                      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) => wasSynchronouslyLoaded
+                          ? child
+                          : AnimatedOpacity(
+                              opacity: frame == null ? 0 : 1,
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeOut,
+                              child: child,
                             ),
                       errorBuilder: (context, error, stackTrace) => _ArtworkPlaceholder(release: release),
                     )

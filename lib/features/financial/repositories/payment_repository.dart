@@ -61,8 +61,8 @@ class PaymentRepository {
     final data = await _client.post('/admin/payments', data: {
       'user_id': userId,
       'amount': amount,
-      if (transactionId != null) 'transaction_id': transactionId,
-      if (notes != null) 'notes': notes,
+      'transaction_id': ?transactionId,
+      'notes': ?notes,
       'status': status,
       'paid_at': paidAt,
     });

@@ -28,17 +28,25 @@ class AsyncValueView<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return value.when(
-      data: (d) {
-        if (isEmpty != null && emptyBuilder != null && isEmpty!(d)) {
-          return emptyBuilder!(context);
-        }
-        return data(d);
-      },
-      loading: () => const LoadingState(),
-      error: (error, stack) => ErrorState(
-        message: error is ApiException ? error.message : 'Something went wrong.',
-        onRetry: onRetry,
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      child: value.when(
+        data: (d) {
+          if (isEmpty != null && emptyBuilder != null && isEmpty!(d)) {
+            return KeyedSubtree(key: const ValueKey('empty'), child: emptyBuilder!(context));
+          }
+          return KeyedSubtree(key: const ValueKey('data'), child: data(d));
+        },
+        loading: () => const KeyedSubtree(key: ValueKey('loading'), child: LoadingState()),
+        error: (error, stack) => KeyedSubtree(
+          key: const ValueKey('error'),
+          child: ErrorState(
+            message: error is ApiException ? error.message : 'Something went wrong.',
+            onRetry: onRetry,
+          ),
+        ),
       ),
     );
   }

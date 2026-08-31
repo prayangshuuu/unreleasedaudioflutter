@@ -14,7 +14,10 @@ class FaqRepository {
   /// category already embedding its published articles.
   Future<List<FaqCategory>> categories() async {
     final data = await _client.get('/faqs/categories');
-    return (data as List).map((e) => FaqCategory.fromJson(e as Map<String, dynamic>)).toList();
+    final rawList = data is List
+        ? data
+        : (data is Map && data['data'] is List ? data['data'] as List : const []);
+    return rawList.map((e) => FaqCategory.fromJson(e as Map<String, dynamic>)).toList();
   }
 
   Future<FaqCategory> category(String slug) async {
@@ -26,8 +29,11 @@ class FaqRepository {
     final data = await _client.get('/faqs/articles', query: {
       'page': page,
       if (search != null && search.isNotEmpty) 'search': search,
-      if (category != null) 'category': category,
+      'category': ?category,
     });
+    if (data is List) {
+      return Paginated.fromList(data, FaqArticle.fromJson);
+    }
     return Paginated.fromJson(data as Map<String, dynamic>, FaqArticle.fromJson);
   }
 

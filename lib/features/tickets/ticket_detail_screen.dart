@@ -95,13 +95,14 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(authProviderUserOrThrow);
+    final user = ref.watch(authProvider).user;
+    final isAdmin = user?.isAdmin ?? false;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Ticket'),
         actions: [
-          if (user.isAdmin)
+          if (isAdmin)
             IconButton(
               icon: const Icon(Icons.delete_outline_rounded),
               onPressed: _delete,
@@ -124,7 +125,7 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
           }
 
           final ticket = snapshot.data!;
-          final canReply = user.isAdmin || ticket.status != 'closed';
+          final canReply = isAdmin || ticket.status != 'closed';
 
           return Column(
             children: [
@@ -153,13 +154,13 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
                           label: 'Assigned to',
                           value: ticket.assignedTo?.name ?? 'Unassigned',
                         ),
-                        if (user.isAdmin) ...[
+                        if (isAdmin) ...[
                           const Divider(height: 24),
                           Row(
                             children: [
                               Expanded(
                                 child: DropdownButtonFormField<String>(
-                                  initialValue: ticket.status,
+                                  initialValue: kTicketStatuses.containsKey(ticket.status) ? ticket.status : null,
                                   decoration: const InputDecoration(labelText: 'Status'),
                                   items: [
                                     for (final entry in kTicketStatuses.entries)
@@ -175,7 +176,7 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: DropdownButtonFormField<String>(
-                                  initialValue: ticket.priority,
+                                  initialValue: kTicketPriorities.containsKey(ticket.priority) ? ticket.priority : null,
                                   decoration: const InputDecoration(labelText: 'Priority'),
                                   items: [
                                     for (final entry in kTicketPriorities.entries)
@@ -205,7 +206,7 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
                         itemCount: ticket.messages.length,
                         itemBuilder: (context, index) {
                           final message = ticket.messages[index];
-                          final isMine = message.user?.id == user.id;
+                          final isMine = user != null && message.user?.id == user.id;
                           return _MessageBubble(message: message, isMine: isMine);
                         },
                       ),

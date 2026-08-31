@@ -1,9 +1,10 @@
-/// Barrel export — `import 'package:trackflow_mobile/core/widgets/widgets.dart';`
+/// Barrel export — `import 'package:unreleased_audio/core/widgets/widgets.dart';`
 /// pulls in every shared widget used across feature modules.
 library;
 
 export 'app_button.dart';
 export 'async_value_view.dart';
+export 'busy_overlay.dart';
 export 'dialogs.dart';
 export 'empty_state.dart';
 export 'error_state.dart';

@@ -119,12 +119,24 @@ class PaginatedListViewState<T> extends State<PaginatedListView<T>> {
 
   @override
   Widget build(BuildContext context) {
-    if (_initialLoading) return const LoadingState();
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      child: _buildContent(context),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
+    if (_initialLoading) return const KeyedSubtree(key: ValueKey('loading'), child: LoadingState());
 
     if (_error != null && _paginated == null) {
-      return ErrorState(
-        message: _error is ApiException ? (_error as ApiException).message : 'Failed to load.',
-        onRetry: _load,
+      return KeyedSubtree(
+        key: const ValueKey('error'),
+        child: ErrorState(
+          message: _error is ApiException ? (_error as ApiException).message : 'Failed to load.',
+          onRetry: _load,
+        ),
       );
     }
 
@@ -132,6 +144,7 @@ class PaginatedListViewState<T> extends State<PaginatedListView<T>> {
 
     if (items.isEmpty) {
       return RefreshIndicator(
+        key: const ValueKey('empty'),
         onRefresh: _load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -153,6 +166,7 @@ class PaginatedListViewState<T> extends State<PaginatedListView<T>> {
 
     if (widget.gridDelegate != null) {
       return RefreshIndicator(
+        key: const ValueKey('grid'),
         onRefresh: _load,
         child: GridView.builder(
           controller: _scrollController,
@@ -166,6 +180,7 @@ class PaginatedListViewState<T> extends State<PaginatedListView<T>> {
     }
 
     return RefreshIndicator(
+      key: const ValueKey('list'),
       onRefresh: _load,
       child: ListView.separated(
         controller: _scrollController,
@@ -182,12 +197,16 @@ class PaginatedListViewState<T> extends State<PaginatedListView<T>> {
           final itemIndex = index - headerOffset;
 
           if (itemIndex >= items.length) {
-            return _isLoadingMore
-                ? const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                : const SizedBox.shrink();
+            return AnimatedSwitcher(
+              duration: const Duration(milliseconds: 180),
+              child: _isLoadingMore
+                  ? const Padding(
+                      key: ValueKey('loadingMore'),
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                    )
+                  : const SizedBox.shrink(key: ValueKey('loadingMoreDone')),
+            );
           }
 
           return widget.itemBuilder(context, items[itemIndex]);

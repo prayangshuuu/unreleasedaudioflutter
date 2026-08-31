@@ -51,11 +51,11 @@ class ReleaseRepository {
       'type': type,
       'created_by': createdBy,
       'label_id': labelId,
-      if (artistId != null) 'artist_id': artistId,
-      if (releaseDate != null) 'release_date': releaseDate,
-      if (languageId != null) 'language_id': languageId,
-      if (primaryGenreId != null) 'primary_genre_id': primaryGenreId,
-      if (secondaryGenreId != null) 'secondary_genre_id': secondaryGenreId,
+      'artist_id': ?artistId,
+      'release_date': ?releaseDate,
+      'language_id': ?languageId,
+      'primary_genre_id': ?primaryGenreId,
+      'secondary_genre_id': ?secondaryGenreId,
       'previously_released': previouslyReleased,
       'content_type': contentType,
     });
@@ -90,7 +90,7 @@ class ReleaseRepository {
       'production_holder': productionHolder,
       'production_year': productionYear,
       'primary_genre_id': primaryGenreId,
-      if (secondaryGenreId != null) 'secondary_genre_id': secondaryGenreId,
+      'secondary_genre_id': ?secondaryGenreId,
       'language_id': languageId,
       'release_date': releaseDate,
       'previously_released': previouslyReleased,
@@ -142,28 +142,6 @@ class ReleaseRepository {
     });
   }
 
-  Future<List<ExpenseModel>> expenses(String id) async {
-    final data = await _client.get('/releases/$id/expenses');
-    return (data as List).map((e) => ExpenseModel.fromJson(e as Map<String, dynamic>)).toList();
-  }
-
-  Future<void> storeExpense(
-    String id, {
-    required String type,
-    required String description,
-    required double amount,
-    required String dateIncurred,
-  }) {
-    return _client.post('/releases/$id/expenses', data: {
-      'type': type,
-      'description': description,
-      'amount': amount,
-      'date_incurred': dateIncurred,
-    });
-  }
-
-  Future<void> destroyExpense(String id, int expenseId) => _client.delete('/releases/$id/expenses/$expenseId');
-
   // ─── Admin workflow actions ────────────────────────────────────────────
 
   Future<ReleaseModel> approve(String id) async {
@@ -196,35 +174,35 @@ class ReleaseRepository {
   /// the edit-history id manually — see `_AdminManualReviewCard`.
   Future<ReleaseModel> approveEdit(String id, String editHistoryId, {String? adminNotes}) async {
     final data = await _client.post('/releases/$id/edit-requests/$editHistoryId/approve', data: {
-      if (adminNotes != null) 'admin_notes': adminNotes,
+      'admin_notes': ?adminNotes,
     });
     return ReleaseModel.fromJson(data as Map<String, dynamic>);
   }
 
   Future<ReleaseModel> rejectEdit(String id, String editHistoryId, {String? adminNotes}) async {
     final data = await _client.post('/releases/$id/edit-requests/$editHistoryId/reject', data: {
-      if (adminNotes != null) 'admin_notes': adminNotes,
+      'admin_notes': ?adminNotes,
     });
     return ReleaseModel.fromJson(data as Map<String, dynamic>);
   }
 
   Future<ReleaseModel> approveTakedownRequest(String id, String editHistoryId, {String? adminNotes}) async {
     final data = await _client.post('/releases/$id/takedown-requests/$editHistoryId/approve', data: {
-      if (adminNotes != null) 'admin_notes': adminNotes,
+      'admin_notes': ?adminNotes,
     });
     return ReleaseModel.fromJson(data as Map<String, dynamic>);
   }
 
   Future<ReleaseModel> approveTrackEdit(String id, String trackEditId, {String? adminNotes}) async {
     final data = await _client.post('/releases/$id/track-edits/$trackEditId/approve', data: {
-      if (adminNotes != null) 'admin_notes': adminNotes,
+      'admin_notes': ?adminNotes,
     });
     return ReleaseModel.fromJson(data as Map<String, dynamic>);
   }
 
   Future<ReleaseModel> rejectTrackEdit(String id, String trackEditId, {String? adminNotes}) async {
     final data = await _client.post('/releases/$id/track-edits/$trackEditId/reject', data: {
-      if (adminNotes != null) 'admin_notes': adminNotes,
+      'admin_notes': ?adminNotes,
     });
     return ReleaseModel.fromJson(data as Map<String, dynamic>);
   }

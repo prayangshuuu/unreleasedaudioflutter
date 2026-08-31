@@ -76,7 +76,7 @@ class TrackRepository {
     final data = await _client.multipart(
       '/tracks/$id',
       method: 'PUT',
-      files: {if (audioPath != null) 'audio': audioPath},
+      files: {'audio': ?audioPath},
       multiFiles: {if (licenseFilePaths.isNotEmpty) 'licenses[]': licenseFilePaths},
       fields: {
         'title': title,
@@ -140,7 +140,7 @@ class TrackRepository {
   }) async {
     final data = await _client.multipart(
       '/tracks/$trackId/license-records',
-      files: {if (licenseFilePath != null) 'license_file': licenseFilePath},
+      files: {'license_file': ?licenseFilePath},
       fields: {
         'type': type,
         if (terms != null && terms.isNotEmpty) 'terms': terms,
@@ -163,7 +163,7 @@ class TrackRepository {
     final data = await _client.multipart(
       '/tracks/$trackId/license-records/$licenseId',
       method: 'PUT',
-      files: {if (licenseFilePath != null) 'license_file': licenseFilePath},
+      files: {'license_file': ?licenseFilePath},
       fields: {
         'type': type,
         if (terms != null && terms.isNotEmpty) 'terms': terms,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/widgets/widgets.dart';
@@ -39,7 +40,7 @@ class _TicketCreateScreenState extends ConsumerState<TicketCreateScreen> {
             priority: _priority,
             content: _messageController.text.trim(),
           );
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) context.pop(true);
     } on ApiException catch (e) {
       if (mounted) showAppSnackBar(context, e.message, isError: true);
     } finally {

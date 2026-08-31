@@ -34,9 +34,9 @@ class CouponRepository {
       'code': code,
       'type': type,
       'value': value,
-      if (currency != null) 'currency': currency,
-      if (maxUses != null) 'max_uses': maxUses,
-      if (expiresAt != null) 'expires_at': expiresAt,
+      'currency': ?currency,
+      'max_uses': ?maxUses,
+      'expires_at': ?expiresAt,
       'is_active': isActive,
     });
     return Coupon.fromJson(data as Map<String, dynamic>);
@@ -53,13 +53,13 @@ class CouponRepository {
     bool? isActive,
   }) async {
     final data = await _client.put('/admin/coupons/$id', data: {
-      if (code != null) 'code': code,
-      if (type != null) 'type': type,
-      if (value != null) 'value': value,
-      if (currency != null) 'currency': currency,
-      if (maxUses != null) 'max_uses': maxUses,
-      if (expiresAt != null) 'expires_at': expiresAt,
-      if (isActive != null) 'is_active': isActive,
+      'code': ?code,
+      'type': ?type,
+      'value': ?value,
+      'currency': ?currency,
+      'max_uses': ?maxUses,
+      'expires_at': ?expiresAt,
+      'is_active': ?isActive,
     });
     return Coupon.fromJson(data as Map<String, dynamic>);
   }

@@ -21,11 +21,14 @@ class TicketRepository {
   }) async {
     final data = await _client.get('/tickets', query: {
       'page': page,
-      if (status != null) 'status': status,
-      if (priority != null) 'priority': priority,
-      if (category != null) 'category': category,
-      if (assignedTo != null) 'assigned_to': assignedTo,
+      'status': ?status,
+      'priority': ?priority,
+      'category': ?category,
+      'assigned_to': ?assignedTo,
     });
+    if (data is List) {
+      return Paginated.fromList(data, Ticket.fromJson);
+    }
     return Paginated.fromJson(data as Map<String, dynamic>, Ticket.fromJson);
   }
 

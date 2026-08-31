@@ -27,7 +27,7 @@ class RoyaltyRepository {
   Future<RoyaltyEntryFormData> entryForm(String releasePublicId, {int? year}) async {
     final data = await _client.get(
       '/admin/financial/create/$releasePublicId',
-      query: {if (year != null) 'year': year},
+      query: {'year': ?year},
     );
     return RoyaltyEntryFormData.fromJson(data as Map<String, dynamic>);
   }
@@ -57,7 +57,7 @@ class RoyaltyRepository {
   }
 
   Future<RoyaltyAnalytics> analytics({int? year}) async {
-    final data = await _client.get('/admin/financial/analytics', query: {if (year != null) 'year': year});
+    final data = await _client.get('/admin/financial/analytics', query: {'year': ?year});
     return RoyaltyAnalytics.fromJson(data as Map<String, dynamic>);
   }
 

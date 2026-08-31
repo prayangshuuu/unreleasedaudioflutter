@@ -137,7 +137,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _downloadRecoveryCodes() async {
     await _run(() async {
       final dir = await getTemporaryDirectory();
-      final path = '${dir.path}/trackflow-recovery-codes.pdf';
+      final path = '${dir.path}/unreleasedaudio-recovery-codes.pdf';
       await ref.read(profileRepositoryProvider).downloadRecoveryCodes(path);
     }, successMessage: 'Recovery codes saved.');
   }

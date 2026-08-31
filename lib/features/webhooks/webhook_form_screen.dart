@@ -10,7 +10,7 @@ import 'webhook_repository.dart';
 
 /// The backend validates `events` as a plain array of strings (max 150 chars
 /// each, no enum) — there's no canonical event catalogue server-side, so
-/// this list of common TrackFlow domain events is a client-side suggestion
+/// this list of common UnreleasedAudio domain events is a client-side suggestion
 /// set. Admins can still add any custom event name via the text field.
 const _suggestedEvents = [
   'release.submitted',
@@ -122,7 +122,7 @@ class _WebhookFormScreenState extends ConsumerState<WebhookFormScreen> {
               TextFormField(
                 controller: _urlController,
                 keyboardType: TextInputType.url,
-                decoration: const InputDecoration(labelText: 'Endpoint URL', hintText: 'https://example.com/hooks/trackflow'),
+                decoration: const InputDecoration(labelText: 'Endpoint URL', hintText: 'https://example.com/hooks/unreleasedaudio'),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return 'URL is required';
                   final uri = Uri.tryParse(v.trim());

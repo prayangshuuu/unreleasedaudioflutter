@@ -129,25 +129,32 @@ class _DrawerHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
       color: theme.colorScheme.primary.withValues(alpha: 0.08),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Image.asset(
+            isDark ? 'assets/images/logo_dark.png' : 'assets/images/logo_white.png',
+            height: 32,
+            fit: BoxFit.contain,
+          ),
+          const SizedBox(height: 16),
           CircleAvatar(
-            radius: 28,
+            radius: 26,
             backgroundColor: theme.colorScheme.primary,
             backgroundImage: user.profilePhotoUrl != null ? NetworkImage(user.profilePhotoUrl!) : null,
             child: user.profilePhotoUrl == null
                 ? Text(
                     user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
-                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
+                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
                   )
                 : null,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Text(user.name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           Text(user.email, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
           const SizedBox(height: 6),

@@ -30,7 +30,7 @@ class LabelTeamRepository {
     final data = await _client.post('/labels/$labelId/users', data: {
       'email': email,
       'role': role,
-      if (permissions != null) 'permissions': permissions,
+      'permissions': ?permissions,
     });
     return LabelMember.fromJson(data as Map<String, dynamic>);
   }
@@ -50,7 +50,7 @@ class LabelTeamRepository {
     final data = await _client.patch('/labels/$labelId/users/$userId', data: {
       'role': role,
       'status': status,
-      if (permissions != null) 'permissions': permissions,
+      'permissions': ?permissions,
     });
     return LabelMember.fromJson(data as Map<String, dynamic>);
   }
@@ -67,9 +67,9 @@ class LabelTeamRepository {
     final data = await _client.patch('/labels/$labelId/users/$userId/permissions', data: {
       'permissions': permissions,
       'has_override': hasOverride,
-      if (overrideStartsAt != null) 'override_starts_at': overrideStartsAt,
-      if (overrideEndsAt != null) 'override_ends_at': overrideEndsAt,
-      if (overrideReason != null) 'override_reason': overrideReason,
+      'override_starts_at': ?overrideStartsAt,
+      'override_ends_at': ?overrideEndsAt,
+      'override_reason': ?overrideReason,
     });
     return LabelMember.fromJson(data as Map<String, dynamic>);
   }

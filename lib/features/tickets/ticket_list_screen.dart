@@ -21,7 +21,8 @@ class _TicketListScreenState extends ConsumerState<TicketListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(authProviderUserOrThrow);
+    final user = ref.watch(authProvider).user;
+    final isAdmin = user?.isAdmin ?? false;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Support Tickets')),
@@ -34,7 +35,7 @@ class _TicketListScreenState extends ConsumerState<TicketListScreen> {
       ),
       body: Column(
         children: [
-          if (user.isAdmin)
+          if (isAdmin)
             SizedBox(
               height: 48,
               child: ListView(

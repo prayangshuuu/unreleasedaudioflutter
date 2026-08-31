@@ -28,10 +28,10 @@ class LabelInvitationRepository {
     final data = await _client.post('/labels/$labelId/invitations', data: {
       'email': email,
       'role': role,
-      if (accessScope != null) 'access_scope': accessScope,
-      if (allowedArtistIds != null) 'allowed_artist_ids': allowedArtistIds,
-      if (permissions != null) 'permissions': permissions,
-      if (templateId != null) 'template_id': templateId,
+      'access_scope': ?accessScope,
+      'allowed_artist_ids': ?allowedArtistIds,
+      'permissions': ?permissions,
+      'template_id': ?templateId,
     });
     return LabelInvitation.fromJson(data as Map<String, dynamic>);
   }

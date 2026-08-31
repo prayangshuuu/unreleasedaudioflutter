@@ -22,7 +22,7 @@ class AuditLogRepository {
   }) async {
     final data = await _client.get('/audit-logs', query: {
       'page': page,
-      if (userId != null) 'user_id': userId,
+      'user_id': ?userId,
       if (action != null && action.trim().isNotEmpty) 'action': action.trim(),
       if (dateFrom != null && dateFrom.isNotEmpty) 'date_from': dateFrom,
       if (dateTo != null && dateTo.isNotEmpty) 'date_to': dateTo,

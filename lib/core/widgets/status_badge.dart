@@ -16,15 +16,18 @@ class StatusBadge extends StatelessWidget {
     final color = StatusColors.forStatus(status);
     final text = label ?? _humanize(status);
 
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
-        text,
+      child: AnimatedDefaultTextStyle(
+        duration: const Duration(milliseconds: 250),
         style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700),
+        child: Text(text),
       ),
     );
   }

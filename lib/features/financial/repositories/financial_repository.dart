@@ -54,8 +54,8 @@ class FinancialRepository {
   Future<Paginated<RoyaltyEntry>> statement({int page = 1, int? year, String? month}) async {
     final data = await _client.get('/financial/statement', query: {
       'page': page,
-      if (year != null) 'year': year,
-      if (month != null) 'month': month,
+      'year': ?year,
+      'month': ?month,
     });
     return Paginated.fromJson(data as Map<String, dynamic>, RoyaltyEntry.fromJson);
   }
@@ -86,19 +86,19 @@ class FinancialRepository {
     final data = await _client.post('/financial/payout-methods', data: {
       'method_type': methodType,
       'account_holder_name': accountHolderName,
-      if (accountNumber != null) 'account_number': accountNumber,
-      if (bankName != null) 'bank_name': bankName,
-      if (swiftCode != null) 'swift_code': swiftCode,
-      if (branchRoutingNumber != null) 'branch_routing_number': branchRoutingNumber,
-      if (bankCity != null) 'bank_city': bankCity,
-      if (country != null) 'country': country,
-      if (mobileNumber != null) 'mobile_number': mobileNumber,
+      'account_number': ?accountNumber,
+      'bank_name': ?bankName,
+      'swift_code': ?swiftCode,
+      'branch_routing_number': ?branchRoutingNumber,
+      'bank_city': ?bankCity,
+      'country': ?country,
+      'mobile_number': ?mobileNumber,
     });
     return PayoutMethod.fromJson(data as Map<String, dynamic>);
   }
 
   Future<RoyaltyAnalytics> analytics({int? year}) async {
-    final data = await _client.get('/financial/analytics', query: {if (year != null) 'year': year});
+    final data = await _client.get('/financial/analytics', query: {'year': ?year});
     return RoyaltyAnalytics.fromJson(data as Map<String, dynamic>);
   }
 }

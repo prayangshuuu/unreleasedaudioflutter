@@ -21,12 +21,7 @@ class DashboardScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('Welcome back, ${user.name.split(' ').first}', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 4),
-          Text(
-            user.isAdmin ? 'Platform overview' : 'Here\'s how your catalog is doing',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.outline),
-          ),
+          _DashboardHeader(firstName: user.name.split(' ').first, isAdmin: user.isAdmin),
           const SizedBox(height: 20),
           AsyncValueView(
             value: summaryAsync,
@@ -36,11 +31,57 @@ class DashboardScreen extends ConsumerWidget {
                 : _CustomerOverview(summary: summary),
           ),
           const SizedBox(height: 24),
-          Text('Quick actions', style: Theme.of(context).textTheme.titleMedium),
+          const _SectionHeader(title: 'Quick actions'),
           const SizedBox(height: 12),
           _QuickActions(isAdmin: user.isAdmin),
         ],
       ),
+    );
+  }
+}
+
+class _DashboardHeader extends StatelessWidget {
+  final String firstName;
+  final bool isAdmin;
+
+  const _DashboardHeader({required this.firstName, required this.isAdmin});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Welcome back, $firstName', style: theme.textTheme.titleLarge),
+        const SizedBox(height: 4),
+        Text(
+          isAdmin ? 'Platform overview' : 'Here\'s how your catalog is doing',
+          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
+        ),
+      ],
+    );
+  }
+}
+
+/// Shared title (+ optional "View all") row for dashboard sections, so every
+/// section heading reads consistently.
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  final VoidCallback? onViewAll;
+
+  const _SectionHeader({required this.title, this.onViewAll});
+
+  @override
+  Widget build(BuildContext context) {
+    final titleText = Text(title, style: Theme.of(context).textTheme.titleMedium);
+    if (onViewAll == null) return titleText;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        titleText,
+        TextButton(onPressed: onViewAll, child: const Text('View all')),
+      ],
     );
   }
 }
@@ -187,13 +228,7 @@ class _ReleaseGridSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            TextButton(onPressed: onViewAll, child: const Text('View all')),
-          ],
-        ),
+        _SectionHeader(title: title, onViewAll: onViewAll),
         if (releases.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
@@ -208,7 +243,7 @@ class _ReleaseGridSection extends StatelessWidget {
               crossAxisCount: 2,
               mainAxisSpacing: 20,
               crossAxisSpacing: 16,
-              childAspectRatio: 0.72,
+              childAspectRatio: 0.62,
             ),
             itemCount: releases.length,
             itemBuilder: (context, index) => _DashboardReleaseTile(release: releases[index]),
@@ -251,6 +286,14 @@ class _DashboardReleaseTile extends StatelessWidget {
                           : ColoredBox(
                               color: theme.colorScheme.surfaceContainerHighest,
                               child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                            ),
+                      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) => wasSynchronouslyLoaded
+                          ? child
+                          : AnimatedOpacity(
+                              opacity: frame == null ? 0 : 1,
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeOut,
+                              child: child,
                             ),
                       errorBuilder: (context, error, stackTrace) => _DashboardArtworkPlaceholder(isVideo: isVideo),
                     )

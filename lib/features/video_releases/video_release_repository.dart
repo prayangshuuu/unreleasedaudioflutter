@@ -59,9 +59,9 @@ class VideoReleaseRepository {
     String? subtitlePath,
   }) async {
     final files = <String, String>{
-      if (videoPath != null) 'video_file': videoPath,
-      if (thumbnailPath != null) 'thumbnail_file': thumbnailPath,
-      if (subtitlePath != null) 'subtitle_file': subtitlePath,
+      'video_file': ?videoPath,
+      'thumbnail_file': ?thumbnailPath,
+      'subtitle_file': ?subtitlePath,
     };
     final data = await _client.multipart('/releases/$releaseId/video/assets', files: files);
     return VideoReleaseModel.fromJson(data as Map<String, dynamic>);
