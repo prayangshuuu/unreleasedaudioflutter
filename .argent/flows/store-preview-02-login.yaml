@@ -1,0 +1,16 @@
+executionPrerequisite: Email entered on login screen
+steps:
+  - echo: Tap Password
+  - tap:
+      x: 0.50
+      y: 0.41
+  - wait: 400
+  - tool: keyboard
+    args:
+      text: password
+  - wait: 600
+  - echo: Tap Sign In
+  - tap:
+      x: 0.50
+      y: 0.488
+  - wait: 2000

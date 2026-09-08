@@ -1,0 +1,33 @@
+steps:
+  - launch: com.unreleasedaudio.mobile
+  - wait: 1200
+  - echo: Tap Email field
+  - tap:
+      x: 0.50
+      y: 0.50
+  - wait: 300
+  - tool: keyboard
+    args:
+      text: user@prayangshu.com
+  - wait: 400
+  - echo: Tap Password field
+  - tap:
+      x: 0.50
+      y: 0.41
+  - wait: 300
+  - tool: keyboard
+    args:
+      text: password
+  - wait: 400
+  - echo: Tap Sign In button
+  - tap:
+      x: 0.50
+      y: 0.488
+  - wait: 2000
+  - echo: Tap Drawer Menu
+  - tap:
+      x: 0.065
+      y: 0.095
+  - wait: 1500
+  - await:
+      idle: true

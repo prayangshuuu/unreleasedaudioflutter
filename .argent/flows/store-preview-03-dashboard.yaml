@@ -1,0 +1,9 @@
+executionPrerequisite: User logged in on Dashboard
+steps:
+  - wait: 1000
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.75, toX: 0.5, toY: 0.40, durationMs: 700 }
+  - wait: 1500
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.40, toX: 0.5, toY: 0.75, durationMs: 700 }
+  - wait: 1000

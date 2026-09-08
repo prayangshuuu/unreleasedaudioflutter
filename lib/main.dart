@@ -6,7 +6,11 @@ import 'core/auth/auth_state.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
+import 'package:flutter/rendering.dart';
+
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  SemanticsBinding.instance.ensureSemantics();
   runApp(const ProviderScope(child: UnreleasedAudioApp()));
 }
 

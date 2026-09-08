@@ -43,3 +43,21 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Goldie output
+goldie/out/
+
+# AI Agent & Assistant tooling / artifacts (never commit or push)
+.agents/
+.agents
+.impeccable/
+.impeccable
+.cursor/
+.cursor
+.claude/
+.gemini/
+.windsurf/
+.cline/
+.roo/
+skills-lock.json
+

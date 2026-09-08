@@ -1,0 +1,13 @@
+steps:
+  - echo: Tap Back
+  - tap:
+      x: 0.065
+      y: 0.095
+  - wait: 500
+  - echo: Tap Back again
+  - tap:
+      x: 0.065
+      y: 0.095
+  - wait: 1000
+  - await:
+      idle: true

@@ -1,0 +1,5 @@
+steps:
+  - launch: com.unreleasedaudio.mobile
+  - wait: 1500
+  - await:
+      idle: true

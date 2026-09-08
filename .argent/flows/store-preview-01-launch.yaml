@@ -1,0 +1,12 @@
+steps:
+  - launch: com.unreleasedaudio.mobile
+  - wait: 1500
+  - echo: Tap Email
+  - tap:
+      x: 0.50
+      y: 0.50
+  - wait: 400
+  - tool: keyboard
+    args:
+      text: user@prayangshu.com
+  - wait: 1000
