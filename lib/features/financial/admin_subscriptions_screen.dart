@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import 'models/plan_summary.dart';
@@ -62,25 +65,26 @@ class _AdminSubscriptionsScreenState extends ConsumerState<AdminSubscriptionsScr
   @override
   Widget build(BuildContext context) {
     final subscriptionsAsync = ref.watch(subscriptionListProvider);
+    final tokens = context.ua;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Subscriptions')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAssignFlow,
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(LucideIcons.plus, size: UAIconSize.md),
         label: const Text('Assign'),
       ),
       body: AsyncValueView(
         value: subscriptionsAsync,
         onRetry: () => ref.invalidate(subscriptionListProvider),
         isEmpty: (list) => list.isEmpty,
-        emptyBuilder: (context) => const EmptyState(icon: Icons.subscriptions_outlined, title: 'No subscriptions yet'),
+        emptyBuilder: (context) => const EmptyState(icon: LucideIcons.repeat, title: 'No subscriptions yet.'),
         data: (subscriptions) => RefreshIndicator(
           onRefresh: () async => ref.invalidate(subscriptionListProvider),
           child: ListView.separated(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
             itemCount: subscriptions.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 8),
+            separatorBuilder: (context, index) => SizedBox(height: tokens.spaceSm),
             itemBuilder: (context, index) {
               final s = subscriptions[index];
               final busy = _busyIds.contains(s.id);
@@ -89,7 +93,7 @@ class _AdminSubscriptionsScreenState extends ConsumerState<AdminSubscriptionsScr
                   title: Text(s.user?.name ?? 'Unknown user'),
                   subtitle: Text(s.planName ?? 'No plan'),
                   trailing: busy
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? const UAInlineLoader()
                       : Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -154,20 +158,21 @@ class _AssignableUserPickerState extends ConsumerState<_AssignableUserPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return SizedBox(
       height: MediaQuery.of(context).size.height * 0.7,
       child: Column(
         children: [
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text('Select a user', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+          Padding(
+            padding: EdgeInsets.all(tokens.spaceBase),
+            child: Text('Select a user', style: Theme.of(context).textTheme.titleMedium),
           ),
           Expanded(
             child: PaginatedListView<AssignableUser>(
               key: _listKey,
               fetchPage: (page) => ref.read(subscriptionRepositoryProvider).assignableUsers(page: page),
-              emptyIcon: Icons.person_off_outlined,
-              emptyTitle: 'No assignable users',
+              emptyIcon: LucideIcons.userX,
+              emptyTitle: 'No assignable users.',
               itemBuilder: (context, user) => ListTile(
                 title: Text(user.name),
                 subtitle: Text(user.email),
@@ -242,7 +247,7 @@ class _AssignSubscriptionDialogState extends ConsumerState<_AssignSubscriptionDi
             ],
             onChanged: (v) => setState(() => _selectedPlan = v),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: context.ua.spaceMd),
           DropdownButtonFormField<String>(
             initialValue: _status,
             decoration: const InputDecoration(labelText: 'Status'),
@@ -258,7 +263,7 @@ class _AssignSubscriptionDialogState extends ConsumerState<_AssignSubscriptionDi
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-        FilledButton(onPressed: _saving ? null : _submit, child: const Text('Assign')),
+        UAButton.primary(label: 'Assign', expand: false, isLoading: _saving, onPressed: _submit),
       ],
     );
   }

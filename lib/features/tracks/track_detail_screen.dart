@@ -2,10 +2,13 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/api/api_providers.dart';
 import '../../core/auth/auth_provider.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/file_download_helper.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
@@ -46,7 +49,7 @@ class _TrackDetailScreenState extends ConsumerState<TrackDetailScreen> with Sing
         title: const Text('Track'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(LucideIcons.pencil, size: UAIconSize.md),
             tooltip: 'Edit track',
             onPressed: () async {
               await context.push('/tracks/${widget.trackId}/edit');
@@ -116,11 +119,12 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
   Widget build(BuildContext context) {
     final user = ref.watch(authProviderUserOrThrow);
     final track = widget.track;
+    final tokens = context.ua;
 
     return AbsorbPointer(
       absorbing: _busy,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
         children: [
           SectionCard(
             title: 'Details',
@@ -135,7 +139,7 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
             ),
           ),
           if (track.artists.isNotEmpty) ...[
-            const SizedBox(height: 16),
+            SizedBox(height: tokens.spaceBase),
             SectionCard(
               title: 'Artists',
               child: Column(
@@ -144,8 +148,13 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
             ),
           ],
           if (user.isAdmin) ...[
-            const SizedBox(height: 16),
-            AppOutlinedButton(label: 'Assign ISRC', isLoading: _busy, onPressed: _editIsrc, icon: Icons.tag_outlined),
+            SizedBox(height: tokens.spaceBase),
+            UAButton.ghost(
+              label: 'Assign ISRC',
+              isLoading: _busy,
+              onPressed: _editIsrc,
+              icon: LucideIcons.hash,
+            ),
           ],
         ],
       ),
@@ -212,7 +221,7 @@ class _LicensesTabState extends ConsumerState<_LicensesTab> {
                   contentPadding: EdgeInsets.zero,
                   title: Text(existing == null ? 'License document (optional)' : 'Replace document (optional)'),
                   subtitle: Text(filePath?.split('/').last ?? 'None selected'),
-                  trailing: const Icon(Icons.attach_file),
+                  trailing: const Icon(LucideIcons.paperclip, size: UAIconSize.md),
                   onTap: () async {
                     final result = await FilePicker.platform.pickFiles(
                       type: FileType.custom,
@@ -283,8 +292,8 @@ class _LicensesTabState extends ConsumerState<_LicensesTab> {
           final licenses = await ref.read(trackRepositoryProvider).licenses(widget.trackId);
           return Paginated<TrackLicenseModel>(items: licenses, currentPage: 1, lastPage: 1, total: licenses.length);
         },
-        emptyIcon: Icons.description_outlined,
-        emptyTitle: 'No license records',
+        emptyIcon: LucideIcons.fileText,
+        emptyTitle: 'No license records.',
         itemBuilder: (context, license) => Card(
           child: ListTile(
             title: Text(license.type),
@@ -293,15 +302,31 @@ class _LicensesTabState extends ConsumerState<_LicensesTab> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (license.filePath != null)
-                  IconButton(icon: const Icon(Icons.download_outlined), onPressed: () => _downloadLicense(license)),
-                IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => _addOrEditLicense(existing: license)),
-                IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => _deleteLicense(license)),
+                  IconButton(
+                    tooltip: 'Download license',
+                    icon: const Icon(LucideIcons.download, size: UAIconSize.md),
+                    onPressed: () => _downloadLicense(license),
+                  ),
+                IconButton(
+                  tooltip: 'Edit license',
+                  icon: const Icon(LucideIcons.pencil, size: UAIconSize.md),
+                  onPressed: () => _addOrEditLicense(existing: license),
+                ),
+                IconButton(
+                  tooltip: 'Delete license',
+                  icon: const Icon(LucideIcons.trash2, size: UAIconSize.md),
+                  onPressed: () => _deleteLicense(license),
+                ),
               ],
             ),
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(onPressed: () => _addOrEditLicense(), child: const Icon(Icons.add)),
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Add license',
+        onPressed: () => _addOrEditLicense(),
+        child: const Icon(LucideIcons.plus, size: UAIconSize.md),
+      ),
     );
   }
 }
@@ -352,22 +377,23 @@ class _SplitsTabState extends ConsumerState<_SplitsTab> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return AbsorbPointer(
       absorbing: _busy,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
         children: [
           Text(
-            'There\'s no way to read the current split configuration from the API — this always starts blank and fully replaces splits on save.',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.outline),
+            'Saving replaces the current split configuration.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: tokens.spaceMd),
           ..._rows.asMap().entries.map((entry) {
             final i = entry.key;
             final row = entry.value;
             return Card(
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsets.all(tokens.spaceMd),
                 child: Row(
                   children: [
                     Expanded(
@@ -378,7 +404,7 @@ class _SplitsTabState extends ConsumerState<_SplitsTab> {
                         onChanged: (v) => _rows[i] = TrackSplitModel(userId: int.tryParse(v) ?? 0, percentage: row.percentage, role: row.role),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: tokens.spaceSm),
                     Expanded(
                       child: TextFormField(
                         initialValue: row.percentage == 0 ? '' : row.percentage.toString(),
@@ -387,7 +413,7 @@ class _SplitsTabState extends ConsumerState<_SplitsTab> {
                         onChanged: (v) => _rows[i] = TrackSplitModel(userId: row.userId, percentage: double.tryParse(v) ?? 0, role: row.role),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: tokens.spaceSm),
                     Expanded(
                       child: TextFormField(
                         initialValue: row.role,
@@ -395,15 +421,19 @@ class _SplitsTabState extends ConsumerState<_SplitsTab> {
                         onChanged: (v) => _rows[i] = TrackSplitModel(userId: row.userId, percentage: row.percentage, role: v),
                       ),
                     ),
-                    IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _rows.removeAt(i))),
+                    IconButton(
+                      tooltip: 'Remove split',
+                      icon: const Icon(LucideIcons.x, size: UAIconSize.md),
+                      onPressed: () => setState(() => _rows.removeAt(i)),
+                    ),
                   ],
                 ),
               ),
             );
           }),
-          AppOutlinedButton(label: 'Add split', icon: Icons.add, onPressed: _addRow),
-          const SizedBox(height: 16),
-          AppButton(label: 'Save splits', isLoading: _busy, onPressed: _submit),
+          UAButton.ghost(label: 'Add split', icon: LucideIcons.plus, onPressed: _addRow),
+          SizedBox(height: tokens.spaceBase),
+          UAButton.primary(label: 'Save splits', isLoading: _busy, onPressed: _submit),
         ],
       ),
     );

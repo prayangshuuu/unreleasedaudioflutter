@@ -2,9 +2,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_provider.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import '../artists/artist_repository.dart';
 import 'video_release_model.dart';
@@ -206,11 +209,18 @@ class _VideoReleaseDetailScreenState extends ConsumerState<VideoReleaseDetailScr
   Widget build(BuildContext context) {
     final isAdmin = ref.watch(authProviderUserOrThrow).isAdmin;
     final releaseAsync = ref.watch(videoReleaseDetailProvider(widget.releaseId));
+    final tokens = context.ua;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Video Release'),
-        actions: [IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: _busy ? null : _delete)],
+        title: const Text('Video release'),
+        actions: [
+          IconButton(
+            tooltip: 'Delete video release',
+            icon: const Icon(LucideIcons.trash2, size: UAIconSize.md),
+            onPressed: _busy ? null : _delete,
+          ),
+        ],
       ),
       body: AbsorbPointer(
         absorbing: _busy,
@@ -220,24 +230,25 @@ class _VideoReleaseDetailScreenState extends ConsumerState<VideoReleaseDetailScr
           data: (release) {
             final video = release.video;
             return ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
               children: [
                 Row(
                   children: [
                     Expanded(child: Text(release.title, style: Theme.of(context).textTheme.titleLarge)),
+                    SizedBox(width: tokens.spaceSm),
                     StatusBadge(status: release.status),
                   ],
                 ),
                 if (video != null) ...[
-                  const SizedBox(height: 12),
+                  SizedBox(height: tokens.spaceMd),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(tokens.radiusSm),
                     child: LinearProgressIndicator(value: video.completionPercentage / 100),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: tokens.spaceXs),
                   Text('${video.completionPercentage}% complete', style: Theme.of(context).textTheme.bodySmall),
                 ],
-                const SizedBox(height: 16),
+                SizedBox(height: tokens.spaceBase),
                 SectionCard(
                   title: 'Overview',
                   child: Column(
@@ -248,10 +259,14 @@ class _VideoReleaseDetailScreenState extends ConsumerState<VideoReleaseDetailScr
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: tokens.spaceBase),
                 SectionCard(
                   title: 'Artists',
-                  trailing: IconButton(icon: const Icon(Icons.person_add_alt_1_outlined), onPressed: _busy ? null : _addArtist),
+                  trailing: IconButton(
+                    tooltip: 'Add artist',
+                    icon: const Icon(LucideIcons.userPlus, size: UAIconSize.md),
+                    onPressed: _busy ? null : _addArtist,
+                  ),
                   child: release.artists.isEmpty
                       ? const Text('No artists credited yet.')
                       : Column(
@@ -262,23 +277,32 @@ class _VideoReleaseDetailScreenState extends ConsumerState<VideoReleaseDetailScr
                                 title: Text(credit.name),
                                 subtitle: Text(_kArtistRoles[credit.role] ?? credit.role ?? ''),
                                 trailing: IconButton(
-                                  icon: const Icon(Icons.close_rounded, size: 18),
+                                  tooltip: 'Remove artist',
+                                  icon: const Icon(LucideIcons.x, size: UAIconSize.sm),
                                   onPressed: _busy ? null : () => _removeArtist(credit),
                                 ),
                               ),
                           ],
                         ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: tokens.spaceBase),
                 SectionCard(
                   title: 'Release info',
-                  trailing: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: _busy ? null : () => _editInfoTab(release)),
+                  trailing: IconButton(
+                    tooltip: 'Edit release info',
+                    icon: const Icon(LucideIcons.pencil, size: UAIconSize.md),
+                    onPressed: _busy ? null : () => _editInfoTab(release),
+                  ),
                   child: LabeledValue(label: 'Video type', value: _kVideoTypes[video?.videoType] ?? video?.videoType ?? 'Not set'),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: tokens.spaceBase),
                 SectionCard(
                   title: 'Song & credits',
-                  trailing: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: _busy ? null : () => _editCreditsTab(release)),
+                  trailing: IconButton(
+                    tooltip: 'Edit song and credits',
+                    icon: const Icon(LucideIcons.pencil, size: UAIconSize.md),
+                    onPressed: _busy ? null : () => _editCreditsTab(release),
+                  ),
                   child: Column(
                     children: [
                       LabeledValue(label: 'Song title', value: video?.songTitle ?? '—'),
@@ -301,10 +325,14 @@ class _VideoReleaseDetailScreenState extends ConsumerState<VideoReleaseDetailScr
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: tokens.spaceBase),
                 SectionCard(
                   title: 'Rights & distribution',
-                  trailing: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: _busy ? null : () => _editRightsTab(release)),
+                  trailing: IconButton(
+                    tooltip: 'Edit rights and distribution',
+                    icon: const Icon(LucideIcons.pencil, size: UAIconSize.md),
+                    onPressed: _busy ? null : () => _editRightsTab(release),
+                  ),
                   child: Column(
                     children: [
                       LabeledValue(label: 'Audio rights owner', value: video?.rights.audioRightsOwner ?? '—'),
@@ -320,45 +348,68 @@ class _VideoReleaseDetailScreenState extends ConsumerState<VideoReleaseDetailScr
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: tokens.spaceBase),
                 SectionCard(
                   title: 'Assets',
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (video?.thumbnailUrl != null) ...[
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Image.network(video!.thumbnailUrl!, height: 140, fit: BoxFit.cover, width: double.infinity),
+                        UAPhoto(
+                          networkUrl: video!.thumbnailUrl,
+                          semanticLabel: '${release.title} thumbnail',
+                          height: 140,
+                          width: double.infinity,
+                          radius: tokens.radiusMd,
+                          fallbackIcon: LucideIcons.film,
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                       ],
                       LabeledValue(label: 'Video', value: video?.videoUrl != null ? 'Uploaded (${video?.videoFormat ?? ''})' : 'Not uploaded'),
                       LabeledValue(label: 'Subtitle', value: video?.subtitleUrl != null ? 'Uploaded' : 'Not uploaded'),
-                      const SizedBox(height: 12),
+                      SizedBox(height: tokens.spaceMd),
                       Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                        spacing: tokens.spaceSm,
+                        runSpacing: tokens.spaceSm,
                         children: [
-                          OutlinedButton.icon(onPressed: _busy ? null : _uploadVideo, icon: const Icon(Icons.videocam_outlined), label: const Text('Upload video')),
-                          OutlinedButton.icon(onPressed: _busy ? null : _uploadThumbnail, icon: const Icon(Icons.image_outlined), label: const Text('Upload thumbnail')),
-                          OutlinedButton.icon(onPressed: _busy ? null : _uploadSubtitle, icon: const Icon(Icons.subtitles_outlined), label: const Text('Upload subtitle')),
+                          UAButton.ghost(
+                            expand: false,
+                            onPressed: _busy ? null : _uploadVideo,
+                            icon: LucideIcons.video,
+                            label: 'Upload video',
+                          ),
+                          UAButton.ghost(
+                            expand: false,
+                            onPressed: _busy ? null : _uploadThumbnail,
+                            icon: LucideIcons.image,
+                            label: 'Upload thumbnail',
+                          ),
+                          UAButton.ghost(
+                            expand: false,
+                            onPressed: _busy ? null : _uploadSubtitle,
+                            icon: LucideIcons.captions,
+                            label: 'Upload subtitle',
+                          ),
                         ],
                       ),
                     ],
                   ),
                 ),
                 if (isAdmin) ...[
-                  const SizedBox(height: 16),
+                  SizedBox(height: tokens.spaceBase),
                   SectionCard(
                     title: 'Status',
                     trailing: TextButton(onPressed: _busy ? null : () => _updateStatus(release), child: const Text('Update')),
                     child: StatusBadge(status: release.status),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: tokens.spaceBase),
                   SectionCard(
                     title: 'Admin fields',
-                    trailing: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: _busy ? null : () => _editAdminFields(release)),
+                    trailing: IconButton(
+                      tooltip: 'Edit admin fields',
+                      icon: const Icon(LucideIcons.pencil, size: UAIconSize.md),
+                      onPressed: _busy ? null : () => _editAdminFields(release),
+                    ),
                     child: Column(
                       children: [
                         LabeledValue(label: 'VEVO live URL', value: video?.admin.vevoLiveUrl ?? '—'),
@@ -370,10 +421,10 @@ class _VideoReleaseDetailScreenState extends ConsumerState<VideoReleaseDetailScr
                   ),
                 ],
                 if (release.isDraft) ...[
-                  const SizedBox(height: 24),
-                  AppButton(label: 'Submit for review', icon: Icons.send_rounded, onPressed: _busy ? null : _submit),
+                  SizedBox(height: tokens.spaceLg),
+                  UAButton.primary(label: 'Submit for review', icon: LucideIcons.send, onPressed: _busy ? null : _submit),
                 ],
-                const SizedBox(height: 24),
+                SizedBox(height: tokens.spaceLg),
               ],
             );
           },
@@ -429,36 +480,36 @@ class _InfoTabDialogState extends State<_InfoTabDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(controller: _title, decoration: const InputDecoration(labelText: 'Title')),
-            const SizedBox(height: 12),
+            SizedBox(height: context.ua.spaceMd),
             DropdownButtonFormField<String>(
               initialValue: _videoType,
               decoration: const InputDecoration(labelText: 'Video type'),
               items: [for (final e in _kVideoTypes.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
               onChanged: (v) => setState(() => _videoType = v ?? _videoType),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.ua.spaceMd),
             TextField(
               controller: _primaryGenreId,
               decoration: const InputDecoration(labelText: 'Primary genre ID'),
               keyboardType: TextInputType.number,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.ua.spaceMd),
             TextField(
               controller: _secondaryGenreId,
               decoration: const InputDecoration(labelText: 'Secondary genre ID'),
               keyboardType: TextInputType.number,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.ua.spaceMd),
             TextField(
               controller: _languageId,
               decoration: const InputDecoration(labelText: 'Language ID'),
               keyboardType: TextInputType.number,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.ua.spaceMd),
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(_releaseDate == null ? 'Release date' : '${_releaseDate!.toLocal()}'.split(' ').first),
-              trailing: const Icon(Icons.calendar_month_outlined),
+              trailing: const Icon(LucideIcons.calendar, size: UAIconSize.md),
               onTap: () async {
                 final picked = await showDatePicker(
                   context: context,
@@ -580,7 +631,7 @@ class _CreditsTabDialogState extends State<_CreditsTabDialog> {
                   decoration: InputDecoration(labelText: _labels[key]),
                   keyboardType: key == 'release_year' ? TextInputType.number : TextInputType.text,
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: context.ua.spaceSm),
               ],
             ],
           ),
@@ -592,7 +643,7 @@ class _CreditsTabDialogState extends State<_CreditsTabDialog> {
           onPressed: () {
             for (final key in _required) {
               if (_c[key]!.text.trim().isEmpty) {
-                showAppSnackBar(context, 'Please fill in every required (*) field.', isError: true);
+                showAppSnackBar(context, 'Fill in every required (*) field.', isError: true);
                 return;
               }
             }
@@ -666,9 +717,9 @@ class _RightsTabDialogState extends State<_RightsTabDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(controller: _audioRightsOwner, decoration: const InputDecoration(labelText: 'Audio rights owner *')),
-              const SizedBox(height: 10),
+              SizedBox(height: context.ua.spaceSm),
               TextField(controller: _videoRightsOwner, decoration: const InputDecoration(labelText: 'Video rights owner *')),
-              const SizedBox(height: 10),
+              SizedBox(height: context.ua.spaceSm),
               DropdownButtonFormField<String>(
                 initialValue: _territoryType,
                 decoration: const InputDecoration(labelText: 'Territory'),
@@ -679,7 +730,7 @@ class _RightsTabDialogState extends State<_RightsTabDialog> {
                 onChanged: (v) => setState(() => _territoryType = v ?? 'worldwide'),
               ),
               if (_territoryType == 'custom') ...[
-                const SizedBox(height: 10),
+                SizedBox(height: context.ua.spaceSm),
                 TextField(
                   controller: _customCountries,
                   decoration: const InputDecoration(labelText: 'Country IDs (comma-separated) *'),
@@ -772,7 +823,7 @@ class _AddArtistDialogState extends ConsumerState<_AddArtistDialog> {
                 items: [for (final a in artists) DropdownMenuItem(value: a.id, child: Text(a.displayName))],
                 onChanged: (v) => setState(() => _artistId = v),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: context.ua.spaceMd),
               DropdownButtonFormField<String>(
                 initialValue: _role,
                 decoration: const InputDecoration(labelText: 'Role'),
@@ -781,7 +832,7 @@ class _AddArtistDialogState extends ConsumerState<_AddArtistDialog> {
               ),
             ],
           ),
-          loading: () => const Padding(padding: EdgeInsets.all(16), child: LoadingState()),
+          loading: () => Padding(padding: EdgeInsets.all(context.ua.spaceBase), child: const LoadingState()),
           error: (e, s) => const Text('Could not load artists.'),
         ),
       ),
@@ -835,7 +886,7 @@ class _StatusDialogState extends State<_StatusDialog> {
             onChanged: (v) => setState(() => _status = v ?? _status),
           ),
           if (_status == 'rejected') ...[
-            const SizedBox(height: 12),
+            SizedBox(height: context.ua.spaceMd),
             TextField(controller: _reason, decoration: const InputDecoration(labelText: 'Rejection reason *'), maxLines: 3),
           ],
         ],
@@ -845,7 +896,7 @@ class _StatusDialogState extends State<_StatusDialog> {
         FilledButton(
           onPressed: () {
             if (_status == 'rejected' && _reason.text.trim().isEmpty) {
-              showAppSnackBar(context, 'Please provide a rejection reason.', isError: true);
+              showAppSnackBar(context, 'Add a rejection reason.', isError: true);
               return;
             }
             Navigator.pop(context, {'status': _status, if (_reason.text.trim().isNotEmpty) 'rejection_reason': _reason.text.trim()});
@@ -897,9 +948,9 @@ class _AdminFieldsDialogState extends State<_AdminFieldsDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(controller: _vevoUrl, decoration: const InputDecoration(labelText: 'VEVO live URL')),
-            const SizedBox(height: 12),
+            SizedBox(height: context.ua.spaceMd),
             TextField(controller: _youtubeUrl, decoration: const InputDecoration(labelText: 'YouTube video URL')),
-            const SizedBox(height: 12),
+            SizedBox(height: context.ua.spaceMd),
             TextField(controller: _notes, decoration: const InputDecoration(labelText: 'Admin notes'), maxLines: 3),
           ],
         ),

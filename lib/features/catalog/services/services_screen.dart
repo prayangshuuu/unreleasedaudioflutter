@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/auth/auth_provider.dart';
+import '../../../core/theme/ua_spacing.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../models/paginated.dart';
 import 'service_model.dart';
@@ -63,19 +65,31 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
                 await context.push('/admin/catalog/services/new');
                 _listKey.currentState?.refresh();
               },
-              child: const Icon(Icons.add),
+              child: const Icon(LucideIcons.plus),
             )
           : null,
       body: PaginatedListView<ServiceModel>(
         key: _listKey,
         fetchPage: _fetchPage,
-        emptyIcon: Icons.miscellaneous_services_outlined,
+        emptyIcon: LucideIcons.wrench,
         emptyTitle: 'No services yet',
-        itemBuilder: (context, service) => Card(
+        itemBuilder: (context, service) => UACard(
+          onTap: isAdmin
+              ? () async {
+                  await context.push('/admin/catalog/services/${service.id}');
+                  _listKey.currentState?.refresh();
+                }
+              : null,
           child: ListTile(
-            leading: CircleAvatar(
-              backgroundImage: service.iconUrl != null ? NetworkImage(service.iconUrl!) : null,
-              child: service.iconUrl == null ? const Icon(Icons.miscellaneous_services_outlined) : null,
+            contentPadding: EdgeInsets.zero,
+            leading: UAPhoto(
+              semanticLabel: service.title,
+              networkUrl: service.iconUrl,
+              width: UAIconSize.xl,
+              height: UAIconSize.xl,
+              radius: UARadius.pill,
+              grain: false,
+              fallbackIcon: LucideIcons.wrench,
             ),
             title: Text(service.title),
             subtitle: Text(service.description, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -85,18 +99,12 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
                     children: [
                       Switch(value: service.isActive, onChanged: (_) => _toggle(service)),
                       IconButton(
-                        icon: const Icon(Icons.delete_outline),
+                        icon: const Icon(LucideIcons.trash2),
                         onPressed: () => _delete(service),
                       ),
                     ],
                   )
                 : StatusBadge(status: service.isActive ? 'active' : 'inactive'),
-            onTap: isAdmin
-                ? () async {
-                    await context.push('/admin/catalog/services/${service.id}');
-                    _listKey.currentState?.refresh();
-                  }
-                : null,
           ),
         ),
       ),

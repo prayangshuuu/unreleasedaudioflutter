@@ -1,0 +1,7 @@
+flutter_native_splash:
+  color: "#FF7F50"
+  image: "tool/brand/splash_logo_floral.png"
+  android_12:
+    color: "#FF7F50"
+    image: "tool/brand/splash_android12_floral.png"
+  fullscreen: true

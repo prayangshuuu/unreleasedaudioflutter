@@ -1,12 +1,17 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_provider.dart';
 import '../../core/router/route_names.dart';
+import '../../core/theme/theme_provider.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'profile_repository.dart';
 
@@ -63,13 +68,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Name')),
-            const SizedBox(height: 12),
+            SizedBox(height: context.ua.spaceMd),
             TextField(controller: emailController, decoration: const InputDecoration(labelText: 'Email')),
           ],
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Save')),
+          UAButton.primary(label: 'Save', expand: false, onPressed: () => Navigator.pop(context, true)),
         ],
       ),
     );
@@ -102,13 +107,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               obscureText: true,
               decoration: const InputDecoration(labelText: 'Current password'),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.ua.spaceMd),
             TextField(
               controller: newController,
               obscureText: true,
               decoration: const InputDecoration(labelText: 'New password'),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.ua.spaceMd),
             TextField(
               controller: confirmController,
               obscureText: true,
@@ -118,7 +123,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Update')),
+          UAButton.primary(label: 'Update', expand: false, onPressed: () => Navigator.pop(context, true)),
         ],
       ),
     );
@@ -193,39 +198,52 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authProviderUserOrThrow);
-    final theme = Theme.of(context);
+    final tokens = context.ua;
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
       body: AbsorbPointer(
         absorbing: _busy,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
           children: [
             Center(
               child: Column(
                 children: [
                   Stack(
                     children: [
-                      CircleAvatar(
-                        radius: 44,
-                        backgroundColor: theme.colorScheme.primary,
-                        backgroundImage: user.profilePhotoUrl != null ? NetworkImage(user.profilePhotoUrl!) : null,
-                        child: user.profilePhotoUrl == null
-                            ? Text(
-                                user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
-                                style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold),
-                              )
-                            : null,
-                      ),
+                      if (user.profilePhotoUrl != null)
+                        UAPhoto(
+                          networkUrl: user.profilePhotoUrl,
+                          semanticLabel: '${user.name} photo',
+                          width: 88,
+                          height: 88,
+                          radius: UARadius.pill,
+                          grain: false,
+                          fallbackIcon: LucideIcons.user,
+                        )
+                      else
+                        CircleAvatar(
+                          radius: 44,
+                          backgroundColor: tokens.coral,
+                          foregroundColor: tokens.jet,
+                          child: Text(
+                            user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
+                            style: textTheme.headlineMedium?.copyWith(color: tokens.jet),
+                          ),
+                        ),
                       Positioned(
                         bottom: 0,
                         right: 0,
                         child: CircleAvatar(
                           radius: 16,
-                          backgroundColor: theme.colorScheme.secondary,
+                          backgroundColor: tokens.jet,
+                          foregroundColor: tokens.floral,
                           child: IconButton(
-                            icon: const Icon(Icons.camera_alt_rounded, size: 16, color: Colors.white),
+                            tooltip: 'Change photo',
+                            padding: EdgeInsets.zero,
+                            icon: const Icon(LucideIcons.camera, size: UAIconSize.sm),
                             onPressed: _pickPhoto,
                           ),
                         ),
@@ -234,93 +252,139 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   if (user.profilePhotoUrl != null)
                     TextButton(onPressed: _removePhoto, child: const Text('Remove photo')),
-                  const SizedBox(height: 4),
-                  Text(user.name, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-                  Text(user.email, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline)),
+                  SizedBox(height: tokens.spaceXs),
+                  Text(user.name, style: textTheme.titleLarge),
+                  Text(user.email, style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk)),
                   if (user.clientNumber != null)
-                    Text('Client #${user.clientNumber}', style: theme.textTheme.bodySmall),
+                    Text('Client #${user.clientNumber}', style: textTheme.bodySmall),
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: tokens.spaceLg),
             SectionCard(
               title: 'Account',
               child: Column(
                 children: [
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.edit_outlined),
+                    leading: const Icon(LucideIcons.pencil, size: UAIconSize.md),
                     title: const Text('Edit name & email'),
                     onTap: _editProfile,
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.lock_outline_rounded),
+                    leading: const Icon(LucideIcons.lock, size: UAIconSize.md),
                     title: const Text('Change password'),
                     onTap: _changePassword,
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.vpn_key_outlined),
+                    leading: const Icon(LucideIcons.keyRound, size: UAIconSize.md),
                     title: const Text('API tokens'),
                     onTap: () => context.push(Routes.apiTokens),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: tokens.spaceBase),
+            SectionCard(
+              title: 'Appearance',
+              child: Consumer(
+                builder: (context, ref, child) {
+                  final themeMode = ref.watch(themeModeProvider);
+                  return DropdownButtonFormField<ThemeMode>(
+                    key: ValueKey(themeMode),
+                    initialValue: themeMode,
+                    decoration: const InputDecoration(
+                      labelText: 'Theme mode',
+                      prefixIcon: Icon(LucideIcons.sunMoon, size: UAIconSize.md),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
+                    ),
+                    items: const [
+                      DropdownMenuItem(value: ThemeMode.system, child: Text('System')),
+                      DropdownMenuItem(value: ThemeMode.light, child: Text('Light')),
+                      DropdownMenuItem(value: ThemeMode.dark, child: Text('Dark')),
+                    ],
+                    onChanged: (mode) {
+                      if (mode != null) {
+                        ref.read(themeModeProvider.notifier).setThemeMode(mode);
+                      }
+                    },
+                  );
+                },
+              ),
+            ),
+            SizedBox(height: tokens.spaceBase),
             SectionCard(
               title: 'Security',
               child: Column(
                 children: [
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.email_outlined),
+                    leading: const Icon(LucideIcons.mail, size: UAIconSize.md),
                     title: const Text('Use email for 2FA'),
                     onTap: () => _switchTwoFactorMethod('email'),
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.smartphone_outlined),
+                    leading: const Icon(LucideIcons.smartphone, size: UAIconSize.md),
                     title: const Text('Use authenticator app for 2FA'),
                     onTap: () => _switchTwoFactorMethod('authenticator'),
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.file_download_outlined),
+                    leading: const Icon(LucideIcons.download, size: UAIconSize.md),
                     title: const Text('Download recovery codes'),
                     onTap: _downloadRecoveryCodes,
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: tokens.spaceBase),
             SectionCard(
               title: 'Data & privacy',
               child: Column(
                 children: [
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.download_for_offline_outlined),
+                    leading: const Icon(LucideIcons.fileDown, size: UAIconSize.md),
                     title: const Text('Export my data'),
                     onTap: _exportData,
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.delete_forever_outlined, color: theme.colorScheme.error),
-                    title: Text('Delete account', style: TextStyle(color: theme.colorScheme.error)),
+                    leading: const Icon(LucideIcons.trash2, size: UAIconSize.md),
+                    title: Text(
+                      'Delete account',
+                      style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                    ),
                     onTap: _deleteAccount,
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 24),
-            AppOutlinedButton(
+            if (kDebugMode) ...[
+              SizedBox(height: tokens.spaceBase),
+              SectionCard(
+                title: 'Debug',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(LucideIcons.palette, size: UAIconSize.md),
+                  title: const Text('Brand gallery'),
+                  onTap: () => context.push(Routes.brandGallery),
+                ),
+              ),
+            ],
+            SizedBox(height: tokens.spaceLg),
+            UAButton.ghost(
               label: 'Log out',
-              icon: Icons.logout_rounded,
+              icon: LucideIcons.logOut,
               onPressed: () => ref.read(authProvider.notifier).logout(),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: tokens.spaceLg),
           ],
         ),
       ),

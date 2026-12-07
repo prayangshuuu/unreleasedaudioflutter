@@ -1,10 +1,11 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/theme/ua_spacing.dart';
+import '../../../core/theme/ua_tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import 'store_repository.dart';
 
@@ -111,51 +112,53 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
+
     return Scaffold(
       appBar: AppBar(title: Text(_isEditing ? 'Edit store' : 'New store')),
       body: _initialLoading
           ? const LoadingState()
           : _loadError != null
-              ? ErrorState(message: 'Failed to load store.', onRetry: _load)
+              ? ErrorState(message: "Couldn't load store. Try again.", onRetry: _load)
               : AbsorbPointer(
                   absorbing: _loading,
                   child: Form(
                     key: _formKey,
                     child: ListView(
-                      padding: const EdgeInsets.all(16),
+                      padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
                       children: [
                         Center(
                           child: GestureDetector(
                             onTap: _pickLogo,
-                            child: CircleAvatar(
-                              radius: 40,
-                              backgroundImage: _newLogoPath != null
-                                  ? FileImage(File(_newLogoPath!))
-                                  : (_existingLogoUrl != null ? NetworkImage(_existingLogoUrl!) : null)
-                                      as ImageProvider?,
-                              child: _newLogoPath == null && _existingLogoUrl == null
-                                  ? const Icon(Icons.add_a_photo_outlined, size: 28)
-                                  : null,
+                            child: UAPhoto(
+                              semanticLabel: 'Store logo',
+                              filePath: _newLogoPath,
+                              networkUrl: _newLogoPath == null ? _existingLogoUrl : null,
+                              width: tokens.spaceXxxl,
+                              height: tokens.spaceXxxl,
+                              radius: UARadius.pill,
+                              grain: false,
+                              fallbackIcon: LucideIcons.imagePlus,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        SizedBox(height: tokens.spaceXs),
                         Center(
                           child: TextButton(onPressed: _pickLogo, child: const Text('Change logo')),
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         TextFormField(
                           controller: _nameController,
                           decoration: const InputDecoration(labelText: 'Name'),
                           validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         TextFormField(
                           controller: _descriptionController,
                           decoration: const InputDecoration(labelText: 'Description'),
                           maxLines: 3,
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         TextFormField(
                           controller: _goLiveDaysController,
                           decoration: const InputDecoration(labelText: 'Go-live days'),
@@ -184,8 +187,8 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                           value: _active,
                           onChanged: (v) => setState(() => _active = v),
                         ),
-                        const SizedBox(height: 16),
-                        AppButton(label: 'Save', onPressed: _save, isLoading: _loading),
+                        SizedBox(height: tokens.spaceBase),
+                        UAButton.primary(label: 'Save', onPressed: _save, isLoading: _loading),
                       ],
                     ),
                   ),

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/router/route_names.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'label_model.dart';
 import 'label_repository.dart';
@@ -24,29 +27,50 @@ class _LabelListScreenState extends ConsumerState<LabelListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Labels'),
-        actions: [IconButton(icon: const Icon(Icons.add_rounded), tooltip: 'New label', onPressed: _openCreateForm)],
+        actions: [
+          IconButton(
+            icon: const Icon(LucideIcons.plus, size: UAIconSize.md),
+            tooltip: 'New label',
+            onPressed: _openCreateForm,
+          ),
+        ],
       ),
       body: PaginatedListView<LabelModel>(
         key: _listKey,
         fetchPage: (page) => ref.read(labelRepositoryProvider).list(page: page),
-        emptyIcon: Icons.business_outlined,
-        emptyTitle: 'No labels yet',
+        emptyIcon: LucideIcons.building2,
+        emptyTitle: 'No labels yet.',
         emptySubtitle: 'Create a label to organize your artists and releases.',
-        emptyAction: AppOutlinedButton(label: 'Add label', icon: Icons.add_rounded, onPressed: _openCreateForm, expand: false),
+        emptyAction: UAButton.ghost(
+          label: 'Add label',
+          icon: LucideIcons.plus,
+          onPressed: _openCreateForm,
+          expand: false,
+        ),
         itemBuilder: (context, label) => Card(
           child: ListTile(
-            leading: CircleAvatar(
-              backgroundImage: label.imageUrl != null ? NetworkImage(label.imageUrl!) : null,
-              child: label.imageUrl == null
-                  ? Text(label.name.isNotEmpty ? label.name[0].toUpperCase() : '?')
-                  : null,
-            ),
+            leading: label.imageUrl != null
+                ? UAPhoto(
+                    networkUrl: label.imageUrl,
+                    semanticLabel: '${label.name} logo',
+                    width: 40,
+                    height: 40,
+                    radius: UARadius.pill,
+                    grain: false,
+                    fallbackIcon: LucideIcons.building2,
+                  )
+                : CircleAvatar(
+                    backgroundColor: tokens.coral20,
+                    foregroundColor: tokens.jet,
+                    child: Text(label.name.isNotEmpty ? label.name[0].toUpperCase() : '?'),
+                  ),
             title: Text(label.name, maxLines: 1, overflow: TextOverflow.ellipsis),
             subtitle: Text(_subtitle(label)),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: const Icon(LucideIcons.chevronRight, size: UAIconSize.md),
             onTap: () => context.push('/labels/${label.id}'),
           ),
         ),

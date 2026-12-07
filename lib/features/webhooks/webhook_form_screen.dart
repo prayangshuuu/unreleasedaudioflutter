@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'webhook_models.dart';
 import 'webhook_repository.dart';
@@ -110,6 +113,8 @@ class _WebhookFormScreenState extends ConsumerState<WebhookFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
+
     return Scaffold(
       appBar: AppBar(title: Text(widget.isEdit ? 'Edit webhook' : 'New webhook')),
       body: AbsorbPointer(
@@ -117,7 +122,7 @@ class _WebhookFormScreenState extends ConsumerState<WebhookFormScreen> {
         child: Form(
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
             children: [
               TextFormField(
                 controller: _urlController,
@@ -130,7 +135,7 @@ class _WebhookFormScreenState extends ConsumerState<WebhookFormScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: tokens.spaceBase),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Active'),
@@ -138,12 +143,12 @@ class _WebhookFormScreenState extends ConsumerState<WebhookFormScreen> {
                 value: _isActive,
                 onChanged: (v) => setState(() => _isActive = v),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: tokens.spaceSm),
               Text('Events', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
+              SizedBox(height: tokens.spaceSm),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: tokens.spaceSm,
+                runSpacing: tokens.spaceSm,
                 children: _suggestedEvents.map((e) {
                   final selected = _selectedEvents.contains(e);
                   return FilterChip(
@@ -153,7 +158,7 @@ class _WebhookFormScreenState extends ConsumerState<WebhookFormScreen> {
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: tokens.spaceMd),
               Row(
                 children: [
                   Expanded(
@@ -163,15 +168,15 @@ class _WebhookFormScreenState extends ConsumerState<WebhookFormScreen> {
                       onSubmitted: (_) => _addCustomEvent(),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  IconButton.filled(onPressed: _addCustomEvent, icon: const Icon(Icons.add_rounded)),
+                  SizedBox(width: tokens.spaceSm),
+                  IconButton.filled(onPressed: _addCustomEvent, icon: const Icon(LucideIcons.plus)),
                 ],
               ),
               if (_selectedEvents.any((e) => !_suggestedEvents.contains(e))) ...[
-                const SizedBox(height: 12),
+                SizedBox(height: tokens.spaceMd),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: tokens.spaceSm,
+                  runSpacing: tokens.spaceSm,
                   children: _selectedEvents.where((e) => !_suggestedEvents.contains(e)).map((e) {
                     return InputChip(
                       label: Text(e),
@@ -180,8 +185,8 @@ class _WebhookFormScreenState extends ConsumerState<WebhookFormScreen> {
                   }).toList(),
                 ),
               ],
-              const SizedBox(height: 24),
-              AppButton(
+              SizedBox(height: tokens.spaceLg),
+              UAButton.primary(
                 label: widget.isEdit ? 'Save changes' : 'Create webhook',
                 isLoading: _saving,
                 onPressed: _save,
@@ -200,36 +205,43 @@ Future<void> showWebhookSecretDialog(BuildContext context, {required String? sec
   await showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Store this signing secret now — it will not be shown again.'),
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(8),
+    builder: (dialogContext) {
+      final tokens = dialogContext.ua;
+      return AlertDialog(
+        title: Text(title),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Store this signing secret now — it will not be shown again.'),
+            SizedBox(height: tokens.spaceMd),
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.all(tokens.spaceMd),
+              decoration: BoxDecoration(
+                color: tokens.chipFill,
+                borderRadius: UARadius.smAll,
+              ),
+              child: SelectableText(secret, style: Theme.of(dialogContext).textTheme.bodySmall),
             ),
-            child: SelectableText(secret, style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
+          ],
+        ),
+        actions: [
+          TextButton.icon(
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: secret));
+              showAppSnackBar(dialogContext, 'Copied to clipboard.');
+            },
+            icon: const Icon(LucideIcons.copy, size: UAIconSize.sm),
+            label: const Text('Copy'),
+          ),
+          UAButton.primary(
+            label: 'Done',
+            expand: false,
+            onPressed: () => Navigator.pop(dialogContext),
           ),
         ],
-      ),
-      actions: [
-        TextButton.icon(
-          onPressed: () {
-            Clipboard.setData(ClipboardData(text: secret));
-            showAppSnackBar(context, 'Copied to clipboard.');
-          },
-          icon: const Icon(Icons.copy_rounded, size: 18),
-          label: const Text('Copy'),
-        ),
-        FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
-      ],
-    ),
+      );
+    },
   );
 }

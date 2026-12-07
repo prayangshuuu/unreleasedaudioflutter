@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/auth/auth_provider.dart';
+import '../../../core/theme/ua_tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import '../shared/parent_child_dialog.dart';
 import 'territory_model.dart';
@@ -76,6 +78,7 @@ class TerritoryDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isAdmin = ref.watch(authProviderUserOrThrow).isAdmin;
     final continentAsync = ref.watch(_territoryDetailProvider(territoryId));
+    final tokens = context.ua;
 
     return Scaffold(
       appBar: AppBar(
@@ -86,11 +89,11 @@ class TerritoryDetailScreen extends ConsumerWidget {
               data: (continent) => Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.edit_outlined),
+                    icon: const Icon(LucideIcons.pencil),
                     onPressed: () => _edit(context, ref, continent),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.delete_outline),
+                    icon: const Icon(LucideIcons.trash2),
                     onPressed: () => _delete(context, ref, continent),
                   ),
                 ],
@@ -103,22 +106,26 @@ class TerritoryDetailScreen extends ConsumerWidget {
         value: continentAsync,
         onRetry: () => ref.invalidate(_territoryDetailProvider(territoryId)),
         data: (continent) => ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
           children: [
             SectionCard(
               title: continent.name,
               child: LabeledValue(label: 'Slug', value: continent.slug),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: tokens.spaceBase),
             Text('Countries', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
+            SizedBox(height: tokens.spaceSm),
             if (continent.countries.isEmpty)
-              const EmptyState(icon: Icons.flag_outlined, title: 'No countries yet')
+              const EmptyState(icon: LucideIcons.flag, title: 'No countries yet')
             else
-              ...continent.countries.map((c) => Card(
-                    child: ListTile(
-                      title: Text(c.name),
-                      subtitle: Text(c.isoCode ?? c.slug),
+              ...continent.countries.map((c) => Padding(
+                    padding: EdgeInsets.only(bottom: tokens.spaceSm),
+                    child: UACard(
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(c.name),
+                        subtitle: Text(c.isoCode ?? c.slug),
+                      ),
                     ),
                   )),
           ],

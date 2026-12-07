@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../theme/ua_spacing.dart';
+import '../theme/ua_tokens.dart';
+import 'ua_button.dart';
 
 class ErrorState extends StatelessWidget {
   final String message;
@@ -8,26 +13,32 @@ class ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final tokens = context.ua;
+    final textTheme = Theme.of(context).textTheme;
+
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(tokens.spaceLg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: theme.colorScheme.errorContainer, shape: BoxShape.circle),
-              child: Icon(Icons.error_outline_rounded, size: 32, color: theme.colorScheme.onErrorContainer),
+              padding: EdgeInsets.all(tokens.spaceBase),
+              decoration: BoxDecoration(
+                color: tokens.coral20,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(LucideIcons.circleAlert, size: UAIconSize.lg, color: tokens.jet),
             ),
-            const SizedBox(height: 16),
-            Text(message, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
+            SizedBox(height: tokens.spaceBase),
+            Text(message, textAlign: TextAlign.center, style: textTheme.bodyMedium),
             if (onRetry != null) ...[
-              const SizedBox(height: 16),
-              FilledButton.tonalIcon(
+              SizedBox(height: tokens.spaceLg),
+              UAButton.primary(
+                label: 'Try again',
+                icon: LucideIcons.refreshCw,
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try again'),
+                expand: false,
               ),
             ],
           ],

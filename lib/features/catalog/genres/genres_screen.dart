@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/auth/auth_provider.dart';
@@ -71,27 +72,28 @@ class _GenresScreenState extends ConsumerState<GenresScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Genres')),
       floatingActionButton: isAdmin
-          ? FloatingActionButton(onPressed: _addGenre, child: const Icon(Icons.add))
+          ? FloatingActionButton(onPressed: _addGenre, child: const Icon(LucideIcons.plus))
           : null,
       body: PaginatedListView<GenreModel>(
         key: _listKey,
         fetchPage: _fetchPage,
-        emptyIcon: Icons.library_music_outlined,
+        emptyIcon: LucideIcons.music,
         emptyTitle: 'No genres yet',
-        itemBuilder: (context, genre) => Card(
+        itemBuilder: (context, genre) => UACard(
+          onTap: () async {
+            await context.push('/admin/catalog/genres/${genre.id}');
+            _listKey.currentState?.refresh();
+          },
           child: ListTile(
+            contentPadding: EdgeInsets.zero,
             title: Text(genre.name),
             subtitle: Text('${genre.subGenresCount ?? genre.subGenres.length} sub-genres'),
             trailing: isAdmin
                 ? IconButton(
-                    icon: const Icon(Icons.delete_outline),
+                    icon: const Icon(LucideIcons.trash2),
                     onPressed: () => _deleteGenre(genre),
                   )
-                : const Icon(Icons.chevron_right),
-            onTap: () async {
-              await context.push('/admin/catalog/genres/${genre.id}');
-              _listKey.currentState?.refresh();
-            },
+                : const Icon(LucideIcons.chevronRight),
           ),
         ),
       ),

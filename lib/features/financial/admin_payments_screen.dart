@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import 'models/payment.dart';
@@ -64,20 +67,20 @@ class _AdminPaymentsScreenState extends ConsumerState<AdminPaymentsScreen> {
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(labelText: 'User ID'),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: context.ua.spaceMd),
                 TextField(
                   controller: amountController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   decoration: const InputDecoration(labelText: 'Amount', prefixText: r'$ '),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: context.ua.spaceMd),
                 TextField(
                   controller: transactionController,
                   decoration: const InputDecoration(labelText: 'Transaction ID (optional)'),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: context.ua.spaceMd),
                 TextField(controller: notesController, decoration: const InputDecoration(labelText: 'Notes (optional)')),
-                const SizedBox(height: 12),
+                SizedBox(height: context.ua.spaceMd),
                 DropdownButtonFormField<String>(
                   initialValue: status,
                   decoration: const InputDecoration(labelText: 'Status'),
@@ -88,12 +91,12 @@ class _AdminPaymentsScreenState extends ConsumerState<AdminPaymentsScreen> {
                   ],
                   onChanged: (v) => setDialogState(() => status = v ?? status),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: context.ua.spaceMd),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Paid at'),
                   subtitle: Text(AppFormatters.date(paidAt.toIso8601String())),
-                  trailing: const Icon(Icons.calendar_today_outlined),
+                  trailing: const Icon(LucideIcons.calendar, size: UAIconSize.md),
                   onTap: () async {
                     final picked = await showDatePicker(
                       context: context,
@@ -109,7 +112,7 @@ class _AdminPaymentsScreenState extends ConsumerState<AdminPaymentsScreen> {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Record')),
+            UAButton.primary(label: 'Record', expand: false, onPressed: () => Navigator.pop(context, true)),
           ],
         ),
       ),
@@ -143,12 +146,14 @@ class _AdminPaymentsScreenState extends ConsumerState<AdminPaymentsScreen> {
   @override
   Widget build(BuildContext context) {
     final dashboardAsync = ref.watch(paymentDashboardProvider);
+    final tokens = context.ua;
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Payments')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _recordPayment,
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(LucideIcons.plus, size: UAIconSize.md),
         label: const Text('Record payment'),
       ),
       body: Column(
@@ -157,7 +162,7 @@ class _AdminPaymentsScreenState extends ConsumerState<AdminPaymentsScreen> {
             value: dashboardAsync,
             onRetry: () => ref.invalidate(paymentDashboardProvider),
             data: (dashboard) => Padding(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
               child: SectionCard(
                 title: 'Gateway health',
                 trailing: TextButton(onPressed: _busy ? null : _retry, child: const Text('Retry failed')),
@@ -166,7 +171,7 @@ class _AdminPaymentsScreenState extends ConsumerState<AdminPaymentsScreen> {
                   children: [
                     LabeledValue(label: 'Unpaid invoices', value: '${dashboard.unpaidCount}'),
                     LabeledValue(label: 'Unpaid total', value: AppFormatters.currency(dashboard.unpaidTotal)),
-                    const SizedBox(height: 8),
+                    SizedBox(height: tokens.spaceSm),
                     for (final gateway in const ['stripe', 'paypal'])
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
@@ -183,8 +188,8 @@ class _AdminPaymentsScreenState extends ConsumerState<AdminPaymentsScreen> {
             child: PaginatedListView<Payment>(
               key: _listKey,
               fetchPage: (page) => ref.read(paymentRepositoryProvider).list(page: page),
-              emptyIcon: Icons.payments_outlined,
-              emptyTitle: 'No payments recorded',
+              emptyIcon: LucideIcons.banknote,
+              emptyTitle: 'No payments recorded.',
               itemBuilder: (context, payment) => Card(
                 child: ListTile(
                   title: Text(payment.user?.name ?? 'Unknown user'),
@@ -193,8 +198,8 @@ class _AdminPaymentsScreenState extends ConsumerState<AdminPaymentsScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(AppFormatters.currency(payment.amount), style: const TextStyle(fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 4),
+                      Text(AppFormatters.currency(payment.amount), style: textTheme.titleSmall),
+                      SizedBox(height: tokens.spaceXs),
                       StatusBadge(status: payment.status),
                     ],
                   ),

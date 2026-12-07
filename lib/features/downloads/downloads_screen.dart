@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/api/api_providers.dart';
+import '../../core/theme/ua_spacing.dart';
 import '../../core/utils/file_download_helper.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
@@ -53,9 +55,9 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
       body: PaginatedListView<UserDownload>(
         key: _listKey,
         fetchPage: (page) => ref.read(downloadRepositoryProvider).list(page: page),
-        emptyIcon: Icons.download_outlined,
-        emptyTitle: 'No downloads yet',
-        emptySubtitle: 'Files you export or generate will show up here.',
+        emptyIcon: LucideIcons.download,
+        emptyTitle: 'No downloads yet.',
+        emptySubtitle: 'Exports and generated files appear here.',
         itemBuilder: (context, download) => Card(
           child: ListTile(
             title: Text(download.title, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -69,12 +71,12 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  icon: const Icon(Icons.download_rounded),
+                  icon: const Icon(LucideIcons.download, size: UAIconSize.md),
                   tooltip: 'Download',
                   onPressed: download.isReady ? () => _download(download) : null,
                 ),
                 IconButton(
-                  icon: const Icon(Icons.delete_outline_rounded),
+                  icon: const Icon(LucideIcons.trash2, size: UAIconSize.md),
                   tooltip: 'Remove',
                   onPressed: () => _delete(download),
                 ),

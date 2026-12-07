@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import '../artists/artist_repository.dart';
 import '../labels/label_repository.dart';
@@ -58,7 +61,7 @@ class _VideoReleaseFormScreenState extends ConsumerState<VideoReleaseFormScreen>
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_labelId == null) {
-      showAppSnackBar(context, 'Please select a label.', isError: true);
+      showAppSnackBar(context, 'Pick a label.', isError: true);
       return;
     }
 
@@ -93,34 +96,35 @@ class _VideoReleaseFormScreenState extends ConsumerState<VideoReleaseFormScreen>
   Widget build(BuildContext context) {
     final labelsAsync = ref.watch(labelOptionsProvider);
     final artistsAsync = ref.watch(artistOptionsProvider);
+    final tokens = context.ua;
 
     return Scaffold(
       appBar: AppBar(title: const Text('New video release')),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
           children: [
             TextFormField(
               controller: _title,
               decoration: const InputDecoration(labelText: 'Title *'),
               validator: (v) => (v == null || v.trim().isEmpty) ? 'Title is required.' : null,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             DropdownButtonFormField<String>(
               initialValue: _type,
               decoration: const InputDecoration(labelText: 'Type'),
               items: [for (final e in _kReleaseTypes.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
               onChanged: (v) => setState(() => _type = v ?? 'single'),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             TextFormField(
               controller: _createdBy,
               decoration: const InputDecoration(labelText: 'Owning user ID *', helperText: 'The customer this release belongs to.'),
               keyboardType: TextInputType.number,
               validator: (v) => (v == null || v.trim().isEmpty) ? 'An owning user ID is required.' : null,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             labelsAsync.when(
               data: (labels) => DropdownButtonFormField<String>(
                 initialValue: _labelId,
@@ -129,9 +133,9 @@ class _VideoReleaseFormScreenState extends ConsumerState<VideoReleaseFormScreen>
                 onChanged: (v) => setState(() => _labelId = v),
               ),
               loading: () => const LoadingState(),
-              error: (e, s) => Text('Could not load labels.', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              error: (e, s) => const Text('Could not load labels.'),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             artistsAsync.when(
               data: (artists) => DropdownButtonFormField<String>(
                 initialValue: _artistId,
@@ -140,28 +144,28 @@ class _VideoReleaseFormScreenState extends ConsumerState<VideoReleaseFormScreen>
                 onChanged: (v) => setState(() => _artistId = v),
               ),
               loading: () => const LoadingState(),
-              error: (e, s) => Text('Could not load artists.', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              error: (e, s) => const Text('Could not load artists.'),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(_releaseDate == null ? 'Release date' : '${_releaseDate!.toLocal()}'.split(' ').first),
-              trailing: const Icon(Icons.calendar_month_outlined),
+              trailing: const Icon(LucideIcons.calendar, size: UAIconSize.md),
               onTap: _pickDate,
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: tokens.spaceSm),
             TextFormField(
               controller: _languageId,
               decoration: const InputDecoration(labelText: 'Language ID'),
               keyboardType: TextInputType.number,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             TextFormField(
               controller: _primaryGenreId,
               decoration: const InputDecoration(labelText: 'Primary genre ID'),
               keyboardType: TextInputType.number,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             TextFormField(
               controller: _secondaryGenreId,
               decoration: const InputDecoration(labelText: 'Secondary genre ID'),
@@ -173,8 +177,8 @@ class _VideoReleaseFormScreenState extends ConsumerState<VideoReleaseFormScreen>
               value: _previouslyReleased,
               onChanged: (v) => setState(() => _previouslyReleased = v),
             ),
-            const SizedBox(height: 24),
-            AppButton(label: 'Create video release', isLoading: _saving, onPressed: _save),
+            SizedBox(height: tokens.spaceLg),
+            UAButton.primary(label: 'Create video release', isLoading: _saving, onPressed: _save),
           ],
         ),
       ),

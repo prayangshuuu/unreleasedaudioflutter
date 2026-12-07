@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -29,6 +29,7 @@ import '../../features/video_releases/video_releases_routes.dart';
 import '../../features/webhooks/webhooks_routes.dart';
 import '../auth/auth_provider.dart';
 import '../auth/auth_state.dart';
+import '../widgets/brand_gallery_screen.dart';
 import 'app_shell.dart';
 import 'placeholder_screen.dart';
 import 'route_names.dart';
@@ -106,6 +107,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
       // Pushed on top of the shell (not part of the bottom-nav stacks).
       GoRoute(path: Routes.profile, builder: (context, state) => const ProfileScreen()),
+      if (kDebugMode)
+        GoRoute(path: Routes.brandGallery, builder: (context, state) => const BrandGalleryScreen()),
 
       // ─── Feature routes (everything but the 4 shell-tab roots above) ─────
       ...releasesRoutes.where((r) => r is! GoRoute || r.path != Routes.releases),

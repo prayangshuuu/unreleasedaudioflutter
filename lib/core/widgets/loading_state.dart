@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'ua_loader.dart';
+
 class LoadingState extends StatelessWidget {
   final String? message;
 
@@ -7,22 +9,11 @@ class LoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const CircularProgressIndicator(),
-          if (message != null) ...[
-            const SizedBox(height: 16),
-            Text(message!, style: Theme.of(context).textTheme.bodyMedium),
-          ],
-        ],
-      ),
-    );
+    return UALoader(message: message);
   }
 }
 
-/// Small inline spinner for buttons/app bar actions.
+/// Small inline signal-bar loader for buttons and app-bar actions.
 class InlineSpinner extends StatelessWidget {
   final Color? color;
   final double size;
@@ -31,13 +22,6 @@ class InlineSpinner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CircularProgressIndicator(
-        strokeWidth: 2,
-        color: color ?? Colors.white,
-      ),
-    );
+    return UAInlineLoader(color: color, height: size);
   }
 }

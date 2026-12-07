@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_provider.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import 'ticket_models.dart';
@@ -97,6 +100,7 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
   Widget build(BuildContext context) {
     final user = ref.watch(authProvider).user;
     final isAdmin = user?.isAdmin ?? false;
+    final tokens = context.ua;
 
     return Scaffold(
       appBar: AppBar(
@@ -104,7 +108,7 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
         actions: [
           if (isAdmin)
             IconButton(
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon: const Icon(LucideIcons.trash2, size: UAIconSize.md),
               onPressed: _delete,
               tooltip: 'Delete ticket',
             ),
@@ -119,7 +123,7 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
           if (snapshot.hasError) {
             final error = snapshot.error;
             return ErrorState(
-              message: error is ApiException ? error.message : 'Failed to load ticket.',
+              message: error is ApiException ? error.message : 'Couldn\'t load this. Try again.',
               onRetry: _load,
             );
           }
@@ -130,79 +134,78 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
           return Column(
             children: [
               Padding(
-                padding: const EdgeInsets.all(16),
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
+                child: UACard(
+                  padding: EdgeInsets.all(tokens.spaceBase),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(ticket.subject, style: Theme.of(context).textTheme.titleMedium),
+                          ),
+                          SizedBox(width: tokens.spaceSm),
+                          StatusBadge(status: ticket.status),
+                        ],
+                      ),
+                      SizedBox(height: tokens.spaceSm),
+                      LabeledValue(label: 'Category', value: kTicketCategories[ticket.category] ?? ticket.category),
+                      LabeledValue(label: 'Priority', value: kTicketPriorities[ticket.priority] ?? ticket.priority),
+                      if (ticket.user != null) LabeledValue(label: 'Opened by', value: ticket.user!.name),
+                      LabeledValue(
+                        label: 'Assigned to',
+                        value: ticket.assignedTo?.name ?? 'Unassigned',
+                      ),
+                      if (isAdmin) ...[
+                        Divider(height: tokens.spaceLg),
                         Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: Text(ticket.subject, style: Theme.of(context).textTheme.titleMedium),
+                              child: DropdownButtonFormField<String>(
+                                initialValue: kTicketStatuses.containsKey(ticket.status) ? ticket.status : null,
+                                decoration: const InputDecoration(labelText: 'Status'),
+                                items: [
+                                  for (final entry in kTicketStatuses.entries)
+                                    DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+                                ],
+                                onChanged: _updating
+                                    ? null
+                                    : (v) {
+                                        if (v != null) _updateProperties(ticket, status: v);
+                                      },
+                              ),
                             ),
-                            StatusBadge(status: ticket.status),
+                            SizedBox(width: tokens.spaceMd),
+                            Expanded(
+                              child: DropdownButtonFormField<String>(
+                                initialValue: kTicketPriorities.containsKey(ticket.priority) ? ticket.priority : null,
+                                decoration: const InputDecoration(labelText: 'Priority'),
+                                items: [
+                                  for (final entry in kTicketPriorities.entries)
+                                    DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+                                ],
+                                onChanged: _updating
+                                    ? null
+                                    : (v) {
+                                        if (v != null) _updateProperties(ticket, priority: v);
+                                      },
+                              ),
+                            ),
                           ],
                         ),
-                        const SizedBox(height: 8),
-                        LabeledValue(label: 'Category', value: kTicketCategories[ticket.category] ?? ticket.category),
-                        LabeledValue(label: 'Priority', value: kTicketPriorities[ticket.priority] ?? ticket.priority),
-                        if (ticket.user != null) LabeledValue(label: 'Opened by', value: ticket.user!.name),
-                        LabeledValue(
-                          label: 'Assigned to',
-                          value: ticket.assignedTo?.name ?? 'Unassigned',
-                        ),
-                        if (isAdmin) ...[
-                          const Divider(height: 24),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: DropdownButtonFormField<String>(
-                                  initialValue: kTicketStatuses.containsKey(ticket.status) ? ticket.status : null,
-                                  decoration: const InputDecoration(labelText: 'Status'),
-                                  items: [
-                                    for (final entry in kTicketStatuses.entries)
-                                      DropdownMenuItem(value: entry.key, child: Text(entry.value)),
-                                  ],
-                                  onChanged: _updating
-                                      ? null
-                                      : (v) {
-                                          if (v != null) _updateProperties(ticket, status: v);
-                                        },
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: DropdownButtonFormField<String>(
-                                  initialValue: kTicketPriorities.containsKey(ticket.priority) ? ticket.priority : null,
-                                  decoration: const InputDecoration(labelText: 'Priority'),
-                                  items: [
-                                    for (final entry in kTicketPriorities.entries)
-                                      DropdownMenuItem(value: entry.key, child: Text(entry.value)),
-                                  ],
-                                  onChanged: _updating
-                                      ? null
-                                      : (v) {
-                                          if (v != null) _updateProperties(ticket, priority: v);
-                                        },
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
                       ],
-                    ),
+                    ],
                   ),
                 ),
               ),
               Expanded(
                 child: ticket.messages.isEmpty
-                    ? const EmptyState(icon: Icons.chat_bubble_outline_rounded, title: 'No messages yet')
+                    ? const EmptyState(icon: LucideIcons.messageSquare, title: 'No messages yet.')
                     : ListView.builder(
                         controller: _scrollController,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal),
                         itemCount: ticket.messages.length,
                         itemBuilder: (context, index) {
                           final message = ticket.messages[index];
@@ -215,7 +218,7 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
                 SafeArea(
                   top: false,
                   child: Padding(
-                    padding: const EdgeInsets.all(12),
+                    padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceMd),
                     child: Row(
                       children: [
                         Expanded(
@@ -223,24 +226,20 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
                             controller: _replyController,
                             decoration: const InputDecoration(
                               hintText: 'Write a reply…',
-                              border: OutlineInputBorder(),
                             ),
                             minLines: 1,
                             maxLines: 4,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: tokens.spaceSm),
                         _replying
-                            ? const Padding(
-                                padding: EdgeInsets.all(12),
-                                child: SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                ),
+                            ? Padding(
+                                padding: EdgeInsets.all(tokens.spaceMd),
+                                child: const UAInlineLoader(),
                               )
                             : IconButton.filled(
-                                icon: const Icon(Icons.send_rounded),
+                                tooltip: 'Send reply',
+                                icon: const Icon(LucideIcons.send, size: UAIconSize.md),
                                 onPressed: () => _sendReply(ticket),
                               ),
                       ],
@@ -248,9 +247,9 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
                   ),
                 )
               else
-                const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text('This ticket is closed.', textAlign: TextAlign.center),
+                Padding(
+                  padding: EdgeInsets.all(tokens.spaceBase),
+                  child: const Text('This ticket is closed.', textAlign: TextAlign.center),
                 ),
             ],
           );
@@ -268,19 +267,20 @@ class _MessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final bubbleColor = isMine ? theme.colorScheme.primary : theme.colorScheme.surfaceContainerHighest;
-    final textColor = isMine ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface;
+    final tokens = context.ua;
+    final textTheme = Theme.of(context).textTheme;
+    final bubbleColor = isMine ? tokens.coral : tokens.subtleSurface;
+    final textColor = isMine ? tokens.jet : tokens.ink;
 
     return Align(
       alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 4),
-        padding: const EdgeInsets.all(12),
+        margin: EdgeInsets.symmetric(vertical: tokens.spaceXs),
+        padding: EdgeInsets.all(tokens.spaceMd),
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
         decoration: BoxDecoration(
           color: bubbleColor,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(tokens.radiusMd),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -289,13 +289,16 @@ class _MessageBubble extends StatelessWidget {
             if (!isMine)
               Text(
                 message.user?.name ?? 'Support',
-                style: theme.textTheme.labelSmall?.copyWith(color: textColor.withValues(alpha: 0.8)),
+                style: textTheme.labelSmall?.copyWith(color: textColor.withValues(alpha: 0.75)),
               ),
-            Text(message.content, style: TextStyle(color: textColor)),
-            const SizedBox(height: 4),
+            Text(
+              message.content,
+              style: textTheme.bodyMedium?.copyWith(color: textColor),
+            ),
+            SizedBox(height: tokens.spaceXs),
             Text(
               AppFormatters.timeAgo(message.createdAt?.toIso8601String()),
-              style: theme.textTheme.labelSmall?.copyWith(color: textColor.withValues(alpha: 0.7)),
+              style: textTheme.labelSmall?.copyWith(color: textColor.withValues(alpha: 0.7)),
             ),
           ],
         ),

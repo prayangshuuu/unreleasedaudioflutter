@@ -1,11 +1,12 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_provider.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'label_model.dart';
 import 'label_repository.dart';
@@ -94,56 +95,67 @@ class _LabelFormScreenState extends ConsumerState<LabelFormScreen> {
   @override
   Widget build(BuildContext context) {
     final isAdmin = ref.watch(authProviderUserOrThrow).isAdmin;
+    final tokens = context.ua;
 
     return Scaffold(
       appBar: AppBar(title: Text(_isEditing ? 'Edit label' : 'New label')),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
           children: [
             Center(
               child: GestureDetector(
                 onTap: _pickImage,
                 child: Stack(
                   children: [
-                    CircleAvatar(
-                      radius: 44,
-                      backgroundImage: _pickedImagePath != null
-                          ? FileImage(File(_pickedImagePath!))
-                          : (widget.label?.imageUrl != null ? NetworkImage(widget.label!.imageUrl!) : null) as ImageProvider?,
-                      child: (_pickedImagePath == null && widget.label?.imageUrl == null)
-                          ? const Icon(Icons.business_outlined, size: 32)
-                          : null,
-                    ),
+                    if (_pickedImagePath != null || widget.label?.imageUrl != null)
+                      UAPhoto(
+                        filePath: _pickedImagePath,
+                        networkUrl: _pickedImagePath == null ? widget.label?.imageUrl : null,
+                        semanticLabel: 'Label logo',
+                        width: 88,
+                        height: 88,
+                        radius: UARadius.pill,
+                        grain: false,
+                        fallbackIcon: LucideIcons.building2,
+                      )
+                    else
+                      CircleAvatar(
+                        radius: 44,
+                        backgroundColor: tokens.coral20,
+                        foregroundColor: tokens.jet,
+                        child: const Icon(LucideIcons.building2, size: UAIconSize.lg),
+                      ),
                     Positioned(
                       bottom: 0,
                       right: 0,
                       child: CircleAvatar(
                         radius: 15,
-                        backgroundColor: Theme.of(context).colorScheme.secondary,
-                        child: const Icon(Icons.camera_alt_rounded, size: 15, color: Colors.white),
+                        backgroundColor: tokens.coral,
+                        foregroundColor: tokens.jet,
+                        child: const Icon(LucideIcons.camera, size: UAIconSize.sm),
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: tokens.spaceLg),
             TextFormField(
               controller: _name,
               decoration: const InputDecoration(labelText: 'Name *'),
               validator: (v) => (v == null || v.trim().isEmpty) ? 'Label name is required.' : null,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             TextFormField(
               controller: _slug,
               decoration: const InputDecoration(labelText: 'Slug', helperText: 'Leave blank to auto-generate from the name.'),
             ),
             if (isAdmin) ...[
-              const SizedBox(height: 20),
+              SizedBox(height: tokens.spaceLg),
               Text('Admin', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
+              SizedBox(height: tokens.spaceSm),
               TextFormField(
                 controller: _ownerId,
                 decoration: const InputDecoration(labelText: 'Owner user ID *'),
@@ -157,8 +169,8 @@ class _LabelFormScreenState extends ConsumerState<LabelFormScreen> {
                 onChanged: (v) => setState(() => _featuredOnLanding = v),
               ),
             ],
-            const SizedBox(height: 24),
-            AppButton(label: _isEditing ? 'Save changes' : 'Create label', isLoading: _saving, onPressed: _save),
+            SizedBox(height: tokens.spaceLg),
+            UAButton.primary(label: _isEditing ? 'Save changes' : 'Create label', isLoading: _saving, onPressed: _save),
           ],
         ),
       ),

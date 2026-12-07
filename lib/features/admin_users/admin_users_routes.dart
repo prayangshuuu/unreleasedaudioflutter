@@ -45,7 +45,7 @@ final List<RouteBase> adminUsersRoutes = [
             error: (error, stack) => Scaffold(
               appBar: AppBar(title: const Text('Edit user')),
               body: ErrorState(
-                message: error is ApiException ? error.message : 'Failed to load user.',
+                message: error is ApiException ? error.message : "Couldn't load user.",
                 onRetry: () => ref.invalidate(adminUserDetailProvider(id)),
               ),
             ),

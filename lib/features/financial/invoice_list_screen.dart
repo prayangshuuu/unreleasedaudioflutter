@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/auth/auth_provider.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import 'models/invoice.dart';
@@ -25,6 +27,8 @@ class _InvoiceListScreenState extends ConsumerState<InvoiceListScreen> {
   @override
   Widget build(BuildContext context) {
     final isAdmin = ref.watch(authProviderUserOrThrow).isAdmin;
+    final tokens = context.ua;
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Invoices')),
@@ -32,11 +36,11 @@ class _InvoiceListScreenState extends ConsumerState<InvoiceListScreen> {
         children: [
           if (isAdmin)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              padding: EdgeInsets.only(left: tokens.screenHorizontal, top: tokens.spaceMd, right: tokens.screenHorizontal),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Wrap(
-                  spacing: 8,
+                  spacing: tokens.spaceSm,
                   children: [
                     for (final status in const [null, 'unpaid', 'paid', 'void'])
                       ChoiceChip(
@@ -57,8 +61,8 @@ class _InvoiceListScreenState extends ConsumerState<InvoiceListScreen> {
               fetchPage: (page) => ref
                   .read(invoiceRepositoryProvider)
                   .list(isAdmin: isAdmin, page: page, status: _statusFilter),
-              emptyIcon: Icons.receipt_long_outlined,
-              emptyTitle: 'No invoices yet',
+              emptyIcon: LucideIcons.receiptText,
+              emptyTitle: 'No invoices yet.',
               itemBuilder: (context, invoice) => Card(
                 child: ListTile(
                   title: Text(invoice.invoiceNumber),
@@ -70,8 +74,8 @@ class _InvoiceListScreenState extends ConsumerState<InvoiceListScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(AppFormatters.currency(invoice.total), style: const TextStyle(fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 4),
+                      Text(AppFormatters.currency(invoice.total), style: textTheme.titleSmall),
+                      SizedBox(height: tokens.spaceXs),
                       StatusBadge(status: invoice.status),
                     ],
                   ),

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import 'api_token_models.dart';
@@ -37,7 +40,7 @@ class _ApiTokensScreenState extends ConsumerState<ApiTokensScreen> {
                 controller: nameController,
                 decoration: const InputDecoration(labelText: 'Device / app name'),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: context.ua.spaceMd),
               DropdownButtonFormField<String>(
                 initialValue: expiry,
                 decoration: const InputDecoration(labelText: 'Expires in'),
@@ -48,7 +51,7 @@ class _ApiTokensScreenState extends ConsumerState<ApiTokensScreen> {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Create')),
+            UAButton.primary(label: 'Create', expand: false, onPressed: () => Navigator.pop(context, true)),
           ],
         ),
       ),
@@ -78,37 +81,43 @@ class _ApiTokensScreenState extends ConsumerState<ApiTokensScreen> {
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: const Text('Token created'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Copy this token now — you won\'t be able to see it again.'),
-            const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(8),
+      builder: (context) {
+        final tokens = context.ua;
+        return AlertDialog(
+          title: const Text('Token created'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Copy this token now — we won\'t show it again.'),
+              SizedBox(height: tokens.spaceMd),
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(tokens.spaceMd),
+                decoration: BoxDecoration(
+                  color: tokens.coral20,
+                  borderRadius: BorderRadius.circular(tokens.radiusSm),
+                ),
+                child: SelectableText(
+                  token,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: tokens.jet),
+                ),
               ),
-              child: SelectableText(token, style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton.icon(
-            onPressed: () {
-              Clipboard.setData(ClipboardData(text: token));
-              showAppSnackBar(context, 'Copied to clipboard.');
-            },
-            icon: const Icon(Icons.copy_rounded, size: 18),
-            label: const Text('Copy'),
+            ],
           ),
-          FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
-        ],
-      ),
+          actions: [
+            TextButton.icon(
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: token));
+                showAppSnackBar(context, 'Copied to clipboard.');
+              },
+              icon: const Icon(LucideIcons.copy, size: UAIconSize.sm),
+              label: const Text('Copy'),
+            ),
+            FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
+          ],
+        );
+      },
     );
   }
 
@@ -142,12 +151,12 @@ class _ApiTokensScreenState extends ConsumerState<ApiTokensScreen> {
         child: PaginatedListView<ApiToken>(
           key: _listKey,
           fetchPage: (page) => ref.read(apiTokenRepositoryProvider).list(page: page),
-          emptyIcon: Icons.vpn_key_outlined,
-          emptyTitle: 'No API tokens yet',
-          emptySubtitle: 'Create one to access the API from another app or script.',
+          emptyIcon: LucideIcons.keyRound,
+          emptyTitle: 'No API tokens yet.',
+          emptySubtitle: 'Create a token to connect your scripts or tools.',
           itemBuilder: (context, token) => Card(
             child: ListTile(
-              leading: const Icon(Icons.vpn_key_outlined),
+              leading: const Icon(LucideIcons.keyRound, size: UAIconSize.md),
               title: Text(token.name),
               subtitle: Text(
                 'Created ${AppFormatters.date(token.createdAt?.toIso8601String())}'
@@ -155,7 +164,8 @@ class _ApiTokensScreenState extends ConsumerState<ApiTokensScreen> {
                 '${token.lastUsedAt != null ? ' · Last used ${AppFormatters.timeAgo(token.lastUsedAt?.toIso8601String())}' : ' · Never used'}',
               ),
               trailing: IconButton(
-                icon: const Icon(Icons.delete_outline_rounded),
+                tooltip: 'Revoke token',
+                icon: const Icon(LucideIcons.trash2, size: UAIconSize.md),
                 onPressed: () => _deleteToken(token),
               ),
             ),
@@ -164,7 +174,7 @@ class _ApiTokensScreenState extends ConsumerState<ApiTokensScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _createToken,
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(LucideIcons.plus, size: UAIconSize.md),
         label: const Text('New token'),
       ),
     );

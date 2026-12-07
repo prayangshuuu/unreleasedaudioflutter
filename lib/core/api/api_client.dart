@@ -147,14 +147,14 @@ class ApiClient {
     if (e.type == DioExceptionType.connectionTimeout ||
         e.type == DioExceptionType.receiveTimeout ||
         e.type == DioExceptionType.connectionError) {
-      return ApiException(message: 'Could not reach the server. Check your connection.');
+      return ApiException(message: "Couldn't reach the server. Check your connection.");
     }
     if (e.error is SocketException) {
       return ApiException(message: 'No internet connection.');
     }
 
     return ApiException(
-      message: e.message ?? 'Something went wrong. Please try again.',
+      message: e.message ?? "That didn't work. Try again.",
       statusCode: response?.statusCode,
     );
   }
@@ -173,7 +173,7 @@ class ApiClient {
     }
 
     return ApiException(
-      message: body['message']?.toString() ?? 'Something went wrong.',
+      message: body['message']?.toString() ?? "That didn't work.",
       statusCode: statusCode,
       errors: errors,
     );

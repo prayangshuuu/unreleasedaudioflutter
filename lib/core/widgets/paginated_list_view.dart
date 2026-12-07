@@ -1,21 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/paginated.dart';
 import '../api/api_exception.dart';
+import '../theme/ua_tokens.dart';
 import 'empty_state.dart';
 import 'error_state.dart';
 import 'loading_state.dart';
+import 'ua_loader.dart';
 
 /// Self-contained infinite-scroll + pull-to-refresh list.
-///
-/// Usage:
-/// ```dart
-/// PaginatedListView<Release>(
-///   fetchPage: (page) => ref.read(releaseRepositoryProvider).list(page: page),
-///   itemBuilder: (context, release) => ReleaseTile(release: release),
-///   emptyTitle: 'No releases yet',
-/// )
-/// ```
 class PaginatedListView<T> extends StatefulWidget {
   final Future<Paginated<T>> Function(int page) fetchPage;
   final Widget Function(BuildContext context, T item) itemBuilder;
@@ -24,12 +18,8 @@ class PaginatedListView<T> extends StatefulWidget {
   final String? emptySubtitle;
   final IconData emptyIcon;
   final Widget? emptyAction;
-  final EdgeInsets padding;
+  final EdgeInsetsGeometry? padding;
   final Widget? header;
-
-  /// When set, renders a [GridView.builder] instead of a [ListView.separated]
-  /// (e.g. album-art grids). [separatorBuilder] and [header] are ignored in
-  /// this mode — none of the current grid use cases need them.
   final SliverGridDelegate? gridDelegate;
 
   const PaginatedListView({
@@ -37,11 +27,11 @@ class PaginatedListView<T> extends StatefulWidget {
     required this.fetchPage,
     required this.itemBuilder,
     this.separatorBuilder,
-    this.emptyTitle = 'Nothing here yet',
+    this.emptyTitle = 'Nothing here yet.',
     this.emptySubtitle,
-    this.emptyIcon = Icons.inbox_outlined,
+    this.emptyIcon = LucideIcons.inbox,
     this.emptyAction,
-    this.padding = const EdgeInsets.all(16),
+    this.padding,
     this.header,
     this.gridDelegate,
   });
@@ -114,13 +104,13 @@ class PaginatedListViewState<T> extends State<PaginatedListView<T>> {
     }
   }
 
-  /// Call from outside (e.g. after a create/edit action) to reload from page 1.
   Future<void> refresh() => _load();
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 220),
+      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
       switchInCurve: Curves.easeOut,
       switchOutCurve: Curves.easeIn,
       child: _buildContent(context),
@@ -128,13 +118,19 @@ class PaginatedListViewState<T> extends State<PaginatedListView<T>> {
   }
 
   Widget _buildContent(BuildContext context) {
-    if (_initialLoading) return const KeyedSubtree(key: ValueKey('loading'), child: LoadingState());
+    final tokens = context.ua;
+    final listPadding = widget.padding ??
+        EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase);
+
+    if (_initialLoading) {
+      return const KeyedSubtree(key: ValueKey('loading'), child: LoadingState());
+    }
 
     if (_error != null && _paginated == null) {
       return KeyedSubtree(
         key: const ValueKey('error'),
         child: ErrorState(
-          message: _error is ApiException ? (_error as ApiException).message : 'Failed to load.',
+          message: _error is ApiException ? (_error as ApiException).message : 'Couldn\'t load this. Try again.',
           onRetry: _load,
         ),
       );
@@ -170,7 +166,7 @@ class PaginatedListViewState<T> extends State<PaginatedListView<T>> {
         onRefresh: _load,
         child: GridView.builder(
           controller: _scrollController,
-          padding: widget.padding,
+          padding: listPadding,
           physics: const AlwaysScrollableScrollPhysics(),
           gridDelegate: widget.gridDelegate!,
           itemCount: items.length,
@@ -184,11 +180,11 @@ class PaginatedListViewState<T> extends State<PaginatedListView<T>> {
       onRefresh: _load,
       child: ListView.separated(
         controller: _scrollController,
-        padding: widget.padding,
+        padding: listPadding,
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: items.length + (widget.header != null ? 1 : 0) + 1,
         separatorBuilder: (context, index) =>
-            widget.separatorBuilder?.call(context, index) ?? const SizedBox(height: 8),
+            widget.separatorBuilder?.call(context, index) ?? SizedBox(height: tokens.spaceMd),
         itemBuilder: (context, index) {
           final headerOffset = widget.header != null ? 1 : 0;
 
@@ -200,10 +196,10 @@ class PaginatedListViewState<T> extends State<PaginatedListView<T>> {
             return AnimatedSwitcher(
               duration: const Duration(milliseconds: 180),
               child: _isLoadingMore
-                  ? const Padding(
-                      key: ValueKey('loadingMore'),
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                  ? Padding(
+                      key: const ValueKey('loadingMore'),
+                      padding: EdgeInsets.symmetric(vertical: tokens.spaceBase),
+                      child: const Center(child: UAInlineLoader()),
                     )
                   : const SizedBox.shrink(key: ValueKey('loadingMoreDone')),
             );

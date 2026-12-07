@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'admin_user_models.dart';
 import 'admin_user_repository.dart';
@@ -87,6 +88,8 @@ class _AdminUserFormScreenState extends ConsumerState<AdminUserFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
+
     return Scaffold(
       appBar: AppBar(title: Text(widget.isEdit ? 'Edit user' : 'New user')),
       body: AbsorbPointer(
@@ -94,21 +97,21 @@ class _AdminUserFormScreenState extends ConsumerState<AdminUserFormScreen> {
         child: Form(
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
             children: [
               TextFormField(
                 controller: _nameController,
                 decoration: const InputDecoration(labelText: 'Name'),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Name is required' : null,
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: tokens.spaceMd),
               TextFormField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(labelText: 'Email'),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Email is required' : null,
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: tokens.spaceMd),
               TextFormField(
                 controller: _passwordController,
                 obscureText: true,
@@ -120,7 +123,7 @@ class _AdminUserFormScreenState extends ConsumerState<AdminUserFormScreen> {
                   return (v == null || v.length < 8) ? 'Minimum 8 characters' : null;
                 },
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: tokens.spaceMd),
               DropdownButtonFormField<String?>(
                 initialValue: _role,
                 decoration: const InputDecoration(labelText: 'Role'),
@@ -132,7 +135,7 @@ class _AdminUserFormScreenState extends ConsumerState<AdminUserFormScreen> {
                 onChanged: (v) => setState(() => _role = v),
               ),
               if (!widget.isEdit && _role == 'user') ...[
-                const SizedBox(height: 12),
+                SizedBox(height: tokens.spaceMd),
                 TextFormField(
                   controller: _newLabelNameController,
                   decoration: const InputDecoration(
@@ -141,15 +144,15 @@ class _AdminUserFormScreenState extends ConsumerState<AdminUserFormScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 8),
+              SizedBox(height: tokens.spaceSm),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Email verified'),
                 value: _emailVerified,
                 onChanged: (v) => setState(() => _emailVerified = v),
               ),
-              const SizedBox(height: 24),
-              AppButton(
+              SizedBox(height: tokens.spaceLg),
+              UAButton.primary(
                 label: widget.isEdit ? 'Save changes' : 'Create user',
                 isLoading: _saving,
                 onPressed: _save,

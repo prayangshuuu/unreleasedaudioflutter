@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/router/route_names.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
+import '../../core/widgets/widgets.dart';
 
 class _CatalogEntry {
   final String title;
@@ -16,49 +20,49 @@ const _entries = [
   _CatalogEntry(
     title: 'Genres',
     subtitle: 'Genres and their sub-genres',
-    icon: Icons.library_music_outlined,
+    icon: LucideIcons.music,
     route: Routes.catalogGenres,
   ),
   _CatalogEntry(
     title: 'Languages',
     subtitle: 'Release language options',
-    icon: Icons.language_outlined,
+    icon: LucideIcons.languages,
     route: Routes.catalogLanguages,
   ),
   _CatalogEntry(
     title: 'Territories',
     subtitle: 'Continents and countries',
-    icon: Icons.public_outlined,
+    icon: LucideIcons.globe,
     route: Routes.catalogTerritories,
   ),
   _CatalogEntry(
     title: 'Stores',
     subtitle: 'Distribution stores & logos',
-    icon: Icons.storefront_outlined,
+    icon: LucideIcons.store,
     route: Routes.catalogStores,
   ),
   _CatalogEntry(
-    title: 'Credit Categories',
+    title: 'Credit categories',
     subtitle: 'Categories and credit roles',
-    icon: Icons.badge_outlined,
+    icon: LucideIcons.badgeCheck,
     route: Routes.catalogCreditCategories,
   ),
   _CatalogEntry(
     title: 'Currencies',
     subtitle: 'Live exchange rates (read-only)',
-    icon: Icons.attach_money_outlined,
+    icon: LucideIcons.dollarSign,
     route: Routes.catalogCurrencies,
   ),
   _CatalogEntry(
     title: 'Plans',
     subtitle: 'Subscription plans & limits',
-    icon: Icons.workspace_premium_outlined,
+    icon: LucideIcons.award,
     route: Routes.catalogPlans,
   ),
   _CatalogEntry(
     title: 'Services',
     subtitle: 'Landing-page add-on services',
-    icon: Icons.miscellaneous_services_outlined,
+    icon: LucideIcons.wrench,
     route: Routes.catalogServices,
   ),
 ];
@@ -69,30 +73,31 @@ class CatalogHubScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final tokens = context.ua;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Catalog Metadata')),
+      appBar: AppBar(title: const Text('Catalog metadata')),
       body: ListView.separated(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
         itemCount: _entries.length,
-        separatorBuilder: (context, index) => const SizedBox(height: 8),
+        separatorBuilder: (context, index) => SizedBox(height: tokens.spaceSm),
         itemBuilder: (context, index) {
           final entry = _entries[index];
-          return Card(
+          return UACard(
+            onTap: () => context.push(entry.route),
             child: ListTile(
+              contentPadding: EdgeInsets.zero,
               leading: Container(
-                padding: const EdgeInsets.all(8),
+                padding: EdgeInsets.all(tokens.spaceSm),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
+                  color: tokens.chipFill,
+                  borderRadius: UARadius.smAll,
                 ),
-                child: Icon(entry.icon, color: theme.colorScheme.primary),
+                child: Icon(entry.icon, color: tokens.chipText),
               ),
               title: Text(entry.title),
               subtitle: Text(entry.subtitle),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(entry.route),
+              trailing: const Icon(LucideIcons.chevronRight),
             ),
           );
         },

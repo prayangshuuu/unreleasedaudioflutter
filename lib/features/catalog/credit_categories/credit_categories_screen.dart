@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/auth/auth_provider.dart';
@@ -69,29 +70,30 @@ class _CreditCategoriesScreenState extends ConsumerState<CreditCategoriesScreen>
     final isAdmin = ref.watch(authProviderUserOrThrow).isAdmin;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Credit Categories')),
+      appBar: AppBar(title: const Text('Credit categories')),
       floatingActionButton: isAdmin
-          ? FloatingActionButton(onPressed: _addCategory, child: const Icon(Icons.add))
+          ? FloatingActionButton(onPressed: _addCategory, child: const Icon(LucideIcons.plus))
           : null,
       body: PaginatedListView<CreditCategoryModel>(
         key: _listKey,
         fetchPage: _fetchPage,
-        emptyIcon: Icons.badge_outlined,
+        emptyIcon: LucideIcons.badgeCheck,
         emptyTitle: 'No credit categories yet',
-        itemBuilder: (context, category) => Card(
+        itemBuilder: (context, category) => UACard(
+          onTap: () async {
+            await context.push('/admin/catalog/credit-categories/${category.id}');
+            _listKey.currentState?.refresh();
+          },
           child: ListTile(
+            contentPadding: EdgeInsets.zero,
             title: Text(category.name),
             subtitle: Text('${category.rolesCount ?? category.roles.length} roles'),
             trailing: isAdmin
                 ? IconButton(
-                    icon: const Icon(Icons.delete_outline),
+                    icon: const Icon(LucideIcons.trash2),
                     onPressed: () => _deleteCategory(category),
                   )
-                : const Icon(Icons.chevron_right),
-            onTap: () async {
-              await context.push('/admin/catalog/credit-categories/${category.id}');
-              _listKey.currentState?.refresh();
-            },
+                : const Icon(LucideIcons.chevronRight),
           ),
         ),
       ),

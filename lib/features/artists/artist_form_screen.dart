@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_provider.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'artist_model.dart';
 import 'artist_repository.dart';
@@ -129,22 +130,23 @@ class _ArtistFormScreenState extends ConsumerState<ArtistFormScreen> {
   @override
   Widget build(BuildContext context) {
     final isAdmin = ref.watch(authProviderUserOrThrow).isAdmin;
+    final tokens = context.ua;
 
     return Scaffold(
       appBar: AppBar(title: Text(_isEditing ? 'Edit artist' : 'New artist')),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
           children: [
             TextFormField(
               controller: _name,
               decoration: const InputDecoration(labelText: 'Name *'),
               validator: (v) => (v == null || v.trim().isEmpty) ? 'Artist name is required.' : null,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             TextFormField(controller: _stageName, decoration: const InputDecoration(labelText: 'Stage name')),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             DropdownButtonFormField<String>(
               initialValue: _artistType,
               decoration: const InputDecoration(labelText: 'Type'),
@@ -154,39 +156,39 @@ class _ArtistFormScreenState extends ConsumerState<ArtistFormScreen> {
               ],
               onChanged: (v) => setState(() => _artistType = v ?? 'solo'),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             TextFormField(
               controller: _bio,
               decoration: const InputDecoration(labelText: 'Bio'),
               maxLines: 4,
               maxLength: 5000,
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: tokens.spaceSm),
             Text('Social & streaming', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
+            SizedBox(height: tokens.spaceSm),
             TextFormField(controller: _spotify, decoration: const InputDecoration(labelText: 'Spotify artist ID')),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             TextFormField(controller: _appleMusic, decoration: const InputDecoration(labelText: 'Apple Music artist ID')),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             TextFormField(controller: _x, decoration: const InputDecoration(labelText: 'X (Twitter) handle')),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             TextFormField(
               controller: _website,
               decoration: const InputDecoration(labelText: 'Website URL'),
               keyboardType: TextInputType.url,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             TextFormField(
               controller: _facebook,
               decoration: const InputDecoration(labelText: 'Facebook URL'),
               keyboardType: TextInputType.url,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             TextFormField(controller: _tiktok, decoration: const InputDecoration(labelText: 'TikTok username')),
             if (isAdmin) ...[
-              const SizedBox(height: 20),
+              SizedBox(height: tokens.spaceLg),
               Text('Admin', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
+              SizedBox(height: tokens.spaceSm),
               TextFormField(
                 controller: _ownerIdOverride,
                 decoration: const InputDecoration(
@@ -202,8 +204,8 @@ class _ArtistFormScreenState extends ConsumerState<ArtistFormScreen> {
                 onChanged: (v) => setState(() => _featuredOnLanding = v),
               ),
             ],
-            const SizedBox(height: 24),
-            AppButton(label: _isEditing ? 'Save changes' : 'Create artist', isLoading: _saving, onPressed: _save),
+            SizedBox(height: tokens.spaceLg),
+            UAButton.primary(label: _isEditing ? 'Save changes' : 'Create artist', isLoading: _saving, onPressed: _save),
           ],
         ),
       ),

@@ -1,12 +1,13 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_provider.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import '../tracks/track_models.dart';
@@ -67,7 +68,7 @@ class _ReleaseDetailScreenState extends ConsumerState<ReleaseDetailScreen> with 
         title: const Text('Release'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(LucideIcons.pencil, size: UAIconSize.md),
             tooltip: 'Edit metadata',
             onPressed: () async {
               await context.push('/releases/${widget.releaseId}/edit');
@@ -83,12 +84,18 @@ class _ReleaseDetailScreenState extends ConsumerState<ReleaseDetailScreen> with 
         data: (release) => Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              padding: EdgeInsets.fromLTRB(
+                context.ua.screenHorizontal,
+                context.ua.spaceMd,
+                context.ua.screenHorizontal,
+                0,
+              ),
               child: Row(
                 children: [
                   Expanded(
                     child: Text(release.title, style: Theme.of(context).textTheme.titleLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
+                  SizedBox(width: context.ua.spaceSm),
                   StatusBadge(status: release.status),
                 ],
               ),
@@ -167,10 +174,11 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
   @override
   Widget build(BuildContext context) {
     final release = widget.release;
+    final tokens = context.ua;
     return BusyOverlay(
       busy: _busy,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
         children: [
           SectionCard(
             title: 'Details',
@@ -187,12 +195,22 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: tokens.spaceBase),
           if (release.status == 'draft')
-            AppButton(label: 'Submit for review', isLoading: _busy, onPressed: _submit, icon: Icons.send_outlined),
+            UAButton.primary(
+              label: 'Submit for review',
+              isLoading: _busy,
+              onPressed: _submit,
+              icon: LucideIcons.send,
+            ),
           if (['approved', 'live', 'distributed'].contains(release.status)) ...[
-            const SizedBox(height: 8),
-            AppOutlinedButton(label: 'Request takedown', isLoading: _busy, onPressed: _requestTakedown, icon: Icons.remove_circle_outline),
+            SizedBox(height: tokens.spaceSm),
+            UAButton.ghost(
+              label: 'Request takedown',
+              isLoading: _busy,
+              onPressed: _requestTakedown,
+              icon: LucideIcons.circleMinus,
+            ),
           ],
         ],
       ),
@@ -227,22 +245,32 @@ class _TracksTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.ua;
     return Scaffold(
       body: release.tracks.isEmpty
-          ? const EmptyState(icon: Icons.music_note_outlined, title: 'No tracks yet', subtitle: 'Add a track to get started.')
+          ? const EmptyState(
+              icon: LucideIcons.music,
+              title: 'No tracks yet.',
+              subtitle: 'Add a track to get started.',
+            )
           : ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
               itemCount: release.tracks.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              separatorBuilder: (_, _) => SizedBox(height: tokens.spaceSm),
               itemBuilder: (context, index) {
                 final track = release.tracks[index];
                 return Card(
                   child: ListTile(
-                    leading: const CircleAvatar(child: Icon(Icons.music_note_outlined)),
+                    leading: CircleAvatar(
+                      backgroundColor: tokens.coral20,
+                      foregroundColor: tokens.jet,
+                      child: const Icon(LucideIcons.music, size: UAIconSize.sm),
+                    ),
                     title: Text(track.title, maxLines: 1, overflow: TextOverflow.ellipsis),
                     subtitle: Text(track.primaryArtistName.isNotEmpty ? track.primaryArtistName : (track.isrc ?? 'No ISRC yet')),
                     trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
+                      tooltip: 'Delete track',
+                      icon: const Icon(LucideIcons.trash2, size: UAIconSize.md),
                       onPressed: () => _deleteTrack(context, ref, track),
                     ),
                     onTap: () => context.push('/tracks/${track.id}'),
@@ -255,7 +283,7 @@ class _TracksTab extends ConsumerWidget {
           await context.push('/releases/${release.id}/tracks/new');
           onChanged();
         },
-        icon: const Icon(Icons.add),
+        icon: const Icon(LucideIcons.plus, size: UAIconSize.md),
         label: const Text('Add track'),
       ),
     );
@@ -320,13 +348,16 @@ class _ArtistsTabState extends ConsumerState<_ArtistsTab> {
       data: (artists) => BusyOverlay(
         busy: _busy,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(
+            horizontal: context.ua.screenHorizontal,
+            vertical: context.ua.spaceBase,
+          ),
           children: [
             Text(
               'Submitting replaces the release\'s full artist credit list.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.outline),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.ua.mutedInk),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.ua.spaceMd),
             ..._rows.asMap().entries.map((entry) {
               final i = entry.key;
               final row = entry.value;
@@ -339,14 +370,26 @@ class _ArtistsTabState extends ConsumerState<_ArtistsTab> {
                     items: releaseArtistRoles.map((r) => DropdownMenuItem(value: r, child: Text(r))).toList(),
                     onChanged: (v) => setState(() => row.role = v ?? row.role),
                   ),
-                  trailing: IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _rows.removeAt(i))),
+                  trailing: IconButton(
+                    tooltip: 'Remove artist',
+                    icon: const Icon(LucideIcons.x, size: UAIconSize.md),
+                    onPressed: () => setState(() => _rows.removeAt(i)),
+                  ),
                 ),
               );
             }),
-            const SizedBox(height: 8),
-            AppOutlinedButton(label: 'Add artist', icon: Icons.person_add_alt_1_outlined, onPressed: () => _pickArtist(artists)),
-            const SizedBox(height: 16),
-            AppButton(label: 'Save artist credits', isLoading: _busy, onPressed: _submit),
+            SizedBox(height: context.ua.spaceSm),
+            UAButton.ghost(
+              label: 'Add artist',
+              icon: LucideIcons.userPlus,
+              onPressed: () => _pickArtist(artists),
+            ),
+            SizedBox(height: context.ua.spaceBase),
+            UAButton.primary(
+              label: 'Save artist credits',
+              isLoading: _busy,
+              onPressed: _submit,
+            ),
           ],
         ),
       ),
@@ -399,56 +442,41 @@ class _ArtworkTabState extends ConsumerState<_ArtworkTab> {
   }
 
   Widget _preview() {
-    if (_uploadedPath != null) {
-      return Image.file(File(_uploadedPath!), width: 220, height: 220, fit: BoxFit.cover);
-    }
-    if (widget.artworkUrl != null) {
-      return Image.network(
-        widget.artworkUrl!,
-        width: 220,
-        height: 220,
-        fit: BoxFit.cover,
-        loadingBuilder: (context, child, progress) => progress == null
-            ? child
-            : SizedBox(
-                width: 220,
-                height: 220,
-                child: Center(child: CircularProgressIndicator(value: progress.expectedTotalBytes != null ? progress.cumulativeBytesLoaded / progress.expectedTotalBytes! : null)),
-              ),
-        errorBuilder: (context, error, stackTrace) => Container(
-          width: 220,
-          height: 220,
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          child: const Icon(Icons.broken_image_outlined, size: 48),
-        ),
-      );
-    }
-    return Container(
+    return UAPhoto(
+      filePath: _uploadedPath,
+      networkUrl: _uploadedPath == null ? widget.artworkUrl : null,
+      semanticLabel: 'Release artwork preview',
       width: 220,
       height: 220,
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      child: const Icon(Icons.image_outlined, size: 48),
+      fallbackIcon: LucideIcons.image,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return BusyOverlay(
       busy: _busy,
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(tokens.spaceLg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ClipRRect(borderRadius: BorderRadius.circular(12), child: _preview()),
-              const SizedBox(height: 8),
+              _preview(),
+              SizedBox(height: tokens.spaceSm),
               Text(
                 'Square JPG, min 1400×1400px.',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.outline),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
               ),
-              const SizedBox(height: 16),
-              AppButton(label: 'Upload artwork', isLoading: _busy, onPressed: _pickAndUpload, icon: Icons.upload_outlined, expand: false),
+              SizedBox(height: tokens.spaceBase),
+              UAButton.primary(
+                label: 'Upload artwork',
+                isLoading: _busy,
+                onPressed: _pickAndUpload,
+                icon: LucideIcons.upload,
+                expand: false,
+              ),
             ],
           ),
         ),
@@ -495,10 +523,11 @@ class _ChecklistTabState extends ConsumerState<_ChecklistTab> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return BusyOverlay(
       busy: _busy,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
         children: [
           SwitchListTile(
             title: const Text('Explicit content acknowledged'),
@@ -515,8 +544,8 @@ class _ChecklistTabState extends ConsumerState<_ChecklistTab> {
             value: _naming,
             onChanged: (v) => setState(() => _naming = v),
           ),
-          const SizedBox(height: 16),
-          AppButton(label: 'Save checklist', isLoading: _busy, onPressed: _submit),
+          SizedBox(height: tokens.spaceBase),
+          UAButton.primary(label: 'Save checklist', isLoading: _busy, onPressed: _submit),
         ],
       ),
     );
@@ -580,36 +609,36 @@ class _AdminTabState extends ConsumerState<_AdminTab> {
     final repo = ref.read(releaseRepositoryProvider);
     final id = widget.release.id;
 
+    final tokens = context.ua;
     return BusyOverlay(
       busy: _busy,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
         children: [
           SectionCard(
             title: 'Workflow',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AppButton(
+                UAButton.primary(
                   label: 'Approve',
-                  color: Colors.green,
                   isLoading: _busy,
                   onPressed: () => _confirmedAction('Approve', 'Approve this release?', () => repo.approve(id), successMessage: 'Release approved.'),
                 ),
-                const SizedBox(height: 8),
-                AppOutlinedButton(
+                SizedBox(height: tokens.spaceSm),
+                UAButton.ghost(
                   label: 'Reject',
                   isLoading: _busy,
                   onPressed: () => _confirmedAction('Reject', 'Reject this release?', () => repo.reject(id), successMessage: 'Release rejected.'),
                 ),
-                const SizedBox(height: 8),
-                AppButton(
+                SizedBox(height: tokens.spaceSm),
+                UAButton.secondary(
                   label: 'Mark as live',
                   isLoading: _busy,
                   onPressed: () => _confirmedAction('Mark as live', 'Mark this release live?', () => repo.markAsLive(id), successMessage: 'Release marked live.'),
                 ),
-                const SizedBox(height: 8),
-                AppOutlinedButton(
+                SizedBox(height: tokens.spaceSm),
+                UAButton.ghost(
                   label: 'Force takedown',
                   isLoading: _busy,
                   onPressed: () => _confirmedAction('Force takedown', 'Force takedown of this release?', () => repo.takedown(id), successMessage: 'Release taken down.'),
@@ -617,7 +646,7 @@ class _AdminTabState extends ConsumerState<_AdminTab> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: tokens.spaceBase),
           SectionCard(
             title: 'Override status',
             child: Column(
@@ -627,8 +656,8 @@ class _AdminTabState extends ConsumerState<_AdminTab> {
                   items: releaseAdminStatuses.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
                   onChanged: (v) => setState(() => _statusOverride = v ?? _statusOverride),
                 ),
-                const SizedBox(height: 8),
-                AppButton(
+                SizedBox(height: tokens.spaceSm),
+                UAButton.primary(
                   label: 'Update status',
                   isLoading: _busy,
                   onPressed: () => _confirmedAction(
@@ -641,36 +670,36 @@ class _AdminTabState extends ConsumerState<_AdminTab> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: context.ua.spaceBase),
           SectionCard(
             title: 'Resolve edit / takedown / track-edit requests',
             child: Column(
               children: [
                 Text(
                   'The API doesn\'t expose a list of pending requests, so resolve one by its edit-history / track-edit id.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.outline),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.ua.mutedInk),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: context.ua.spaceMd),
                 TextField(
                   controller: _editHistoryIdController,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(labelText: 'Edit history ID'),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: context.ua.spaceSm),
                 TextField(
                   controller: _trackEditIdController,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(labelText: 'Track edit ID'),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: context.ua.spaceSm),
                 TextField(
                   controller: _adminNotesController,
                   decoration: const InputDecoration(labelText: 'Admin notes (optional)'),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: context.ua.spaceMd),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: context.ua.spaceSm,
+                  runSpacing: context.ua.spaceSm,
                   children: [
                     OutlinedButton(
                       onPressed: () => _run(

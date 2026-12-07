@@ -1,14 +1,15 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_provider.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import 'smart_link_models.dart';
@@ -59,7 +60,14 @@ class _SmartLinkDetailScreenState extends ConsumerState<SmartLinkDetailScreen> {
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          content: Image.file(File(path)),
+          content: UAPhoto(
+            filePath: path,
+            semanticLabel: 'Smart link QR code',
+            width: 240,
+            height: 240,
+            grain: false,
+            fallbackIcon: LucideIcons.qrCode,
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
           ],
@@ -92,14 +100,15 @@ class _SmartLinkDetailScreenState extends ConsumerState<SmartLinkDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authProviderUserOrThrow);
+    final tokens = context.ua;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Smart Link'),
+        title: const Text('Smart link'),
         actions: [
           if (user.isAdmin) ...[
             IconButton(
-              icon: const Icon(Icons.edit_outlined),
+              icon: const Icon(LucideIcons.pencil, size: UAIconSize.md),
               tooltip: 'Edit',
               onPressed: () async {
                 final future = _future;
@@ -111,7 +120,7 @@ class _SmartLinkDetailScreenState extends ConsumerState<SmartLinkDetailScreen> {
               },
             ),
             IconButton(
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon: const Icon(LucideIcons.trash2, size: UAIconSize.md),
               tooltip: 'Delete',
               onPressed: _delete,
             ),
@@ -127,7 +136,7 @@ class _SmartLinkDetailScreenState extends ConsumerState<SmartLinkDetailScreen> {
           if (snapshot.hasError) {
             final error = snapshot.error;
             return ErrorState(
-              message: error is ApiException ? error.message : 'Failed to load smart link.',
+              message: error is ApiException ? error.message : 'Couldn\'t load this. Try again.',
               onRetry: _load,
             );
           }
@@ -138,7 +147,7 @@ class _SmartLinkDetailScreenState extends ConsumerState<SmartLinkDetailScreen> {
           return RefreshIndicator(
             onRefresh: () async => _load(),
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
               children: [
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,52 +155,53 @@ class _SmartLinkDetailScreenState extends ConsumerState<SmartLinkDetailScreen> {
                     Expanded(
                       child: Text(link.title, style: Theme.of(context).textTheme.headlineSmall),
                     ),
+                    SizedBox(width: tokens.spaceSm),
                     StatusBadge(status: link.status),
                   ],
                 ),
                 if (link.release != null)
                   Text(
                     link.release!.title,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.outline),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
                   ),
-                const SizedBox(height: 16),
+                SizedBox(height: tokens.spaceBase),
                 SectionCard(
                   title: 'Public link',
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SelectableText(link.url, style: Theme.of(context).textTheme.bodyMedium),
-                      const SizedBox(height: 12),
+                      SizedBox(height: tokens.spaceMd),
                       Row(
                         children: [
                           Expanded(
-                            child: AppOutlinedButton(
+                            child: UAButton.ghost(
                               label: 'Copy',
-                              icon: Icons.copy_rounded,
+                              icon: LucideIcons.copy,
                               onPressed: () => _copyUrl(link.url),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: tokens.spaceSm),
                           Expanded(
-                            child: AppOutlinedButton(
+                            child: UAButton.ghost(
                               label: 'Share',
-                              icon: Icons.share_rounded,
+                              icon: LucideIcons.share2,
                               onPressed: () => _shareUrl(link.url, link.title),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
-                      AppOutlinedButton(
+                      SizedBox(height: tokens.spaceSm),
+                      UAButton.ghost(
                         label: 'Show QR code',
-                        icon: Icons.qr_code_2_rounded,
+                        icon: LucideIcons.qrCode,
                         isLoading: _loadingQr,
                         onPressed: _showQrCode,
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: tokens.spaceBase),
                 if (analytics != null)
                   SectionCard(
                     title: 'Analytics',
@@ -200,14 +210,14 @@ class _SmartLinkDetailScreenState extends ConsumerState<SmartLinkDetailScreen> {
                         LabeledValue(label: 'Total views', value: AppFormatters.number(analytics.totalViews)),
                         LabeledValue(label: 'Total clicks', value: AppFormatters.number(analytics.totalClicks)),
                         if (analytics.clicksPerPlatform.isNotEmpty) ...[
-                          const Divider(height: 20),
+                          Divider(height: tokens.spaceLg),
                           for (final entry in analytics.clicksPerPlatform.entries)
                             LabeledValue(label: entry.key, value: AppFormatters.number(entry.value)),
                         ],
                       ],
                     ),
                   ),
-                const SizedBox(height: 16),
+                SizedBox(height: tokens.spaceBase),
                 SectionCard(
                   title: 'Platforms',
                   child: link.platforms.isEmpty

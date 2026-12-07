@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'label_permission_templates_sheet.dart';
 import 'label_team_models.dart';
@@ -45,14 +48,14 @@ class _LabelTeamScreenState extends ConsumerState<LabelTeamScreen> {
                     helperText: 'Must be an existing user — otherwise use Invitations.',
                   ),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: context.ua.spaceMd),
                 DropdownButtonFormField<String>(
                   initialValue: role,
                   decoration: const InputDecoration(labelText: 'Role'),
                   items: kLabelRoles.map((r) => DropdownMenuItem(value: r, child: Text(r))).toList(),
                   onChanged: (v) => setDialogState(() => role = v ?? role),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: context.ua.spaceSm),
                 Text('Permissions', style: Theme.of(context).textTheme.labelLarge),
                 ...kLabelPermissionKeys.map((k) => CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
@@ -66,7 +69,7 @@ class _LabelTeamScreenState extends ConsumerState<LabelTeamScreen> {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Add')),
+            UAButton.primary(label: 'Add', expand: false, onPressed: () => Navigator.pop(context, true)),
           ],
         ),
       ),
@@ -107,21 +110,21 @@ class _LabelTeamScreenState extends ConsumerState<LabelTeamScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(member.userEmail, style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 12),
+                SizedBox(height: context.ua.spaceMd),
                 DropdownButtonFormField<String>(
                   initialValue: role,
                   decoration: const InputDecoration(labelText: 'Role'),
                   items: kLabelRoles.map((r) => DropdownMenuItem(value: r, child: Text(r))).toList(),
                   onChanged: (v) => setDialogState(() => role = v ?? role),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: context.ua.spaceMd),
                 DropdownButtonFormField<String>(
                   initialValue: status,
                   decoration: const InputDecoration(labelText: 'Status'),
                   items: kLabelMemberStatuses.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
                   onChanged: (v) => setDialogState(() => status = v ?? status),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: context.ua.spaceSm),
                 Text('Permissions', style: Theme.of(context).textTheme.labelLarge),
                 ...kLabelPermissionKeys.map((k) => CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
@@ -135,7 +138,7 @@ class _LabelTeamScreenState extends ConsumerState<LabelTeamScreen> {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Save')),
+            UAButton.primary(label: 'Save', expand: false, onPressed: () => Navigator.pop(context, true)),
           ],
         ),
       ),
@@ -184,12 +187,13 @@ class _LabelTeamScreenState extends ConsumerState<LabelTeamScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Team'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.rule_folder_outlined),
+            icon: const Icon(LucideIcons.shieldCheck, size: UAIconSize.md),
             tooltip: 'Permission templates',
             onPressed: () => showLabelPermissionTemplatesSheet(context, ref, widget.labelId),
           ),
@@ -200,11 +204,15 @@ class _LabelTeamScreenState extends ConsumerState<LabelTeamScreen> {
         child: PaginatedListView<LabelMember>(
           key: _listKey,
           fetchPage: (page) => ref.read(labelTeamRepositoryProvider).listMembers(widget.labelId, page: page),
-          emptyIcon: Icons.groups_outlined,
-          emptyTitle: 'No team members yet',
+          emptyIcon: LucideIcons.users,
+          emptyTitle: 'No team members yet.',
           itemBuilder: (context, member) => Card(
             child: ListTile(
-              leading: CircleAvatar(child: Text(member.userName.isNotEmpty ? member.userName[0].toUpperCase() : '?')),
+              leading: CircleAvatar(
+                backgroundColor: tokens.coral20,
+                foregroundColor: tokens.jet,
+                child: Text(member.userName.isNotEmpty ? member.userName[0].toUpperCase() : '?'),
+              ),
               title: Text(member.userName, maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text(member.userEmail, maxLines: 1, overflow: TextOverflow.ellipsis),
               trailing: Row(
@@ -212,7 +220,8 @@ class _LabelTeamScreenState extends ConsumerState<LabelTeamScreen> {
                 children: [
                   if (member.role != null) StatusBadge(status: member.role!),
                   IconButton(
-                    icon: const Icon(Icons.person_remove_outlined),
+                    tooltip: 'Remove member',
+                    icon: const Icon(LucideIcons.userMinus, size: UAIconSize.md),
                     onPressed: () => _removeMember(member),
                   ),
                 ],
@@ -224,7 +233,7 @@ class _LabelTeamScreenState extends ConsumerState<LabelTeamScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addMember,
-        icon: const Icon(Icons.person_add_alt_1_rounded),
+        icon: const Icon(LucideIcons.userPlus, size: UAIconSize.md),
         label: const Text('Add member'),
       ),
     );

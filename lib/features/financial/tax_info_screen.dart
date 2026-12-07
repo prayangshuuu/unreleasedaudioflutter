@@ -1,8 +1,10 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import 'models/tax_information.dart';
@@ -126,9 +128,10 @@ class _TaxInfoScreenState extends ConsumerState<TaxInfoScreen> {
         data: (info) {
           _prefill(info);
           final locked = info?.isVerified ?? false;
+          final tokens = context.ua;
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -141,11 +144,11 @@ class _TaxInfoScreenState extends ConsumerState<TaxInfoScreen> {
                       ],
                     ),
                   ),
-                if (info != null) const SizedBox(height: 16),
+                if (info != null) SizedBox(height: tokens.spaceBase),
                 if (locked)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 16),
-                    child: Text('Your tax information is verified. Contact support to make changes.'),
+                  Padding(
+                    padding: EdgeInsets.only(bottom: tokens.spaceBase),
+                    child: const Text('Your tax information is verified. Contact support to make changes.'),
                   ),
                 AbsorbPointer(
                   absorbing: locked,
@@ -160,57 +163,58 @@ class _TaxInfoScreenState extends ConsumerState<TaxInfoScreen> {
                           items: [for (final t in _kFormTypes) DropdownMenuItem(value: t, child: Text(t))],
                           onChanged: (v) => setState(() => _formType = v ?? _formType),
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         TextField(controller: _legalNameController, decoration: const InputDecoration(labelText: 'Legal name *')),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         TextField(controller: _entityTypeController, decoration: const InputDecoration(labelText: 'Entity type (optional)')),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         TextField(
                           controller: _tinController,
                           decoration: const InputDecoration(labelText: 'Tax ID / SSN / EIN *'),
                           obscureText: true,
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         TextField(controller: _address1Controller, decoration: const InputDecoration(labelText: 'Address line 1 *')),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         TextField(controller: _address2Controller, decoration: const InputDecoration(labelText: 'Address line 2 (optional)')),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         TextField(controller: _cityController, decoration: const InputDecoration(labelText: 'City *')),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         TextField(controller: _stateController, decoration: const InputDecoration(labelText: 'State (optional)')),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         TextField(controller: _postalController, decoration: const InputDecoration(labelText: 'Postal code (optional)')),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         TextField(controller: _countryController, decoration: const InputDecoration(labelText: 'Country *')),
-                        const SizedBox(height: 8),
+                        SizedBox(height: tokens.spaceSm),
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           value: _treatyBenefits,
                           title: const Text('Claiming tax treaty benefits'),
                           onChanged: (v) => setState(() => _treatyBenefits = v ?? false),
                         ),
-                        const SizedBox(height: 8),
-                        OutlinedButton.icon(
+                        SizedBox(height: tokens.spaceSm),
+                        UAButton.ghost(
+                          expand: false,
                           onPressed: _pickDocument,
-                          icon: const Icon(Icons.attach_file_rounded),
-                          label: Text(_documentName ?? (info?.hasDocument == true ? 'Replace document (PDF)' : 'Attach document (PDF, optional)')),
+                          icon: LucideIcons.paperclip,
+                          label: _documentName ?? (info?.hasDocument == true ? 'Replace document (PDF)' : 'Attach document (PDF, optional)'),
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         TextField(
                           controller: _signatureController,
                           decoration: const InputDecoration(labelText: 'Digital signature (type your full legal name) *'),
                         ),
                         if (info?.verifiedAt != null) ...[
-                          const SizedBox(height: 12),
+                          SizedBox(height: tokens.spaceMd),
                           Text('Verified ${AppFormatters.date(info!.verifiedAt)}',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.outline)),
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: tokens.mutedInk)),
                         ],
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
-                if (!locked) AppButton(label: 'Submit tax information', onPressed: _submit, isLoading: _saving),
+                SizedBox(height: tokens.spaceLg),
+                if (!locked) UAButton.primary(label: 'Submit tax information', onPressed: _submit, isLoading: _saving),
               ],
             ),
           );

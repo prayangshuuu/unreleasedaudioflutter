@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/router/route_names.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'artist_model.dart';
 import 'artist_repository.dart';
@@ -53,29 +56,45 @@ class _ArtistListScreenState extends ConsumerState<ArtistListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Artists'),
         actions: [
-          IconButton(icon: const Icon(Icons.bolt_outlined), tooltip: 'Quick add', onPressed: _quickAdd),
-          IconButton(icon: const Icon(Icons.add_rounded), tooltip: 'New artist', onPressed: _openCreateForm),
+          IconButton(
+            icon: const Icon(LucideIcons.zap, size: UAIconSize.md),
+            tooltip: 'Quick add',
+            onPressed: _quickAdd,
+          ),
+          IconButton(
+            icon: const Icon(LucideIcons.plus, size: UAIconSize.md),
+            tooltip: 'New artist',
+            onPressed: _openCreateForm,
+          ),
         ],
       ),
       body: PaginatedListView<ArtistModel>(
         key: _listKey,
         fetchPage: (page) => ref.read(artistRepositoryProvider).list(page: page),
-        emptyIcon: Icons.mic_external_on_outlined,
-        emptyTitle: 'No artists yet',
-        emptySubtitle: 'Add an artist to start crediting releases.',
-        emptyAction: AppOutlinedButton(label: 'Add artist', icon: Icons.add_rounded, onPressed: _openCreateForm, expand: false),
+        emptyIcon: LucideIcons.mic,
+        emptyTitle: 'No artists yet.',
+        emptySubtitle: 'Add an artist before crediting releases.',
+        emptyAction: UAButton.ghost(
+          label: 'Add artist',
+          icon: LucideIcons.plus,
+          onPressed: _openCreateForm,
+          expand: false,
+        ),
         itemBuilder: (context, artist) => Card(
           child: ListTile(
             leading: CircleAvatar(
+              backgroundColor: tokens.coral20,
+              foregroundColor: tokens.jet,
               child: Text(artist.displayName.isNotEmpty ? artist.displayName[0].toUpperCase() : '?'),
             ),
             title: Text(artist.displayName, maxLines: 1, overflow: TextOverflow.ellipsis),
             subtitle: Text(_subtitle(artist)),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: const Icon(LucideIcons.chevronRight, size: UAIconSize.md),
             onTap: () => context.push('/artists/${artist.id}'),
           ),
         ),

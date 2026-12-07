@@ -1,10 +1,11 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/theme/ua_spacing.dart';
+import '../../../core/theme/ua_tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import 'service_repository.dart';
 
@@ -99,45 +100,47 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
+
     return Scaffold(
       appBar: AppBar(title: Text(_isEditing ? 'Edit service' : 'New service')),
       body: _initialLoading
           ? const LoadingState()
           : _loadError != null
-              ? ErrorState(message: 'Failed to load service.', onRetry: _load)
+              ? ErrorState(message: "Couldn't load service. Try again.", onRetry: _load)
               : AbsorbPointer(
                   absorbing: _loading,
                   child: Form(
                     key: _formKey,
                     child: ListView(
-                      padding: const EdgeInsets.all(16),
+                      padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
                       children: [
                         Center(
                           child: GestureDetector(
                             onTap: _pickIcon,
-                            child: CircleAvatar(
-                              radius: 40,
-                              backgroundImage: _newIconPath != null
-                                  ? FileImage(File(_newIconPath!))
-                                  : (_existingIconUrl != null ? NetworkImage(_existingIconUrl!) : null)
-                                      as ImageProvider?,
-                              child: _newIconPath == null && _existingIconUrl == null
-                                  ? const Icon(Icons.add_a_photo_outlined, size: 28)
-                                  : null,
+                            child: UAPhoto(
+                              semanticLabel: 'Service icon',
+                              filePath: _newIconPath,
+                              networkUrl: _newIconPath == null ? _existingIconUrl : null,
+                              width: tokens.spaceXxxl,
+                              height: tokens.spaceXxxl,
+                              radius: UARadius.pill,
+                              grain: false,
+                              fallbackIcon: LucideIcons.imagePlus,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        SizedBox(height: tokens.spaceXs),
                         Center(
                           child: TextButton(onPressed: _pickIcon, child: const Text('Change icon')),
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         TextFormField(
                           controller: _titleController,
                           decoration: const InputDecoration(labelText: 'Title'),
                           validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         TextFormField(
                           controller: _descriptionController,
                           decoration: const InputDecoration(labelText: 'Description'),
@@ -150,8 +153,8 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
                           value: _isActive,
                           onChanged: (v) => setState(() => _isActive = v),
                         ),
-                        const SizedBox(height: 16),
-                        AppButton(label: 'Save', onPressed: _save, isLoading: _loading),
+                        SizedBox(height: tokens.spaceBase),
+                        UAButton.primary(label: 'Save', onPressed: _save, isLoading: _loading),
                       ],
                     ),
                   ),

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import 'label_form_screen.dart';
@@ -45,6 +48,8 @@ class LabelDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final labelAsync = ref.watch(labelDetailProvider(labelId));
+    final tokens = context.ua;
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -52,44 +57,59 @@ class LabelDetailScreen extends ConsumerWidget {
         actions: [
           labelAsync.maybeWhen(
             data: (label) => IconButton(
-              icon: const Icon(Icons.edit_outlined),
+              tooltip: 'Edit label',
+              icon: const Icon(LucideIcons.pencil, size: UAIconSize.md),
               onPressed: () => _edit(context, ref, label),
             ),
             orElse: () => const SizedBox.shrink(),
           ),
-          IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _delete(context, ref)),
+          IconButton(
+            tooltip: 'Delete label',
+            icon: const Icon(LucideIcons.trash2, size: UAIconSize.md),
+            onPressed: () => _delete(context, ref),
+          ),
         ],
       ),
       body: AsyncValueView(
         value: labelAsync,
         onRetry: () => ref.invalidate(labelDetailProvider(labelId)),
         data: (label) => ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
           children: [
             Center(
               child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 40,
-                    backgroundImage: label.imageUrl != null ? NetworkImage(label.imageUrl!) : null,
-                    child: label.imageUrl == null
-                        ? Text(
-                            label.name.isNotEmpty ? label.name[0].toUpperCase() : '?',
-                            style: const TextStyle(fontSize: 28),
-                          )
-                        : null,
-                  ),
-                  const SizedBox(height: 10),
-                  Text(label.name, style: Theme.of(context).textTheme.titleLarge),
+                  if (label.imageUrl != null)
+                    UAPhoto(
+                      networkUrl: label.imageUrl,
+                      semanticLabel: '${label.name} logo',
+                      width: 80,
+                      height: 80,
+                      radius: UARadius.pill,
+                      grain: false,
+                      fallbackIcon: LucideIcons.building2,
+                    )
+                  else
+                    CircleAvatar(
+                      radius: 40,
+                      backgroundColor: tokens.coral20,
+                      foregroundColor: tokens.jet,
+                      child: Text(
+                        label.name.isNotEmpty ? label.name[0].toUpperCase() : '?',
+                        style: textTheme.headlineMedium?.copyWith(color: tokens.jet),
+                      ),
+                    ),
+                  SizedBox(height: tokens.spaceMd),
+                  Text(label.name, style: textTheme.titleLarge),
                   if (label.featuredOnLanding)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 4),
-                      child: StatusBadge(status: 'featured'),
+                    Padding(
+                      padding: EdgeInsets.only(top: tokens.spaceXs),
+                      child: const StatusBadge(status: 'featured'),
                     ),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: tokens.spaceLg),
             SectionCard(
               title: 'Overview',
               child: Column(

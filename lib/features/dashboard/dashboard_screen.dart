@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/auth/auth_provider.dart';
 import '../../core/router/route_names.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import 'dashboard_repository.dart';
@@ -15,14 +18,18 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProviderUserOrThrow);
     final summaryAsync = ref.watch(dashboardSummaryProvider);
+    final tokens = context.ua;
 
     return RefreshIndicator(
       onRefresh: () => ref.refresh(dashboardSummaryProvider.future),
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.symmetric(
+          horizontal: tokens.screenHorizontal,
+          vertical: tokens.spaceBase,
+        ),
         children: [
           _DashboardHeader(firstName: user.name.split(' ').first, isAdmin: user.isAdmin),
-          const SizedBox(height: 20),
+          SizedBox(height: tokens.spaceLg),
           AsyncValueView(
             value: summaryAsync,
             onRetry: () => ref.invalidate(dashboardSummaryProvider),
@@ -30,9 +37,9 @@ class DashboardScreen extends ConsumerWidget {
                 ? _AdminOverview(summary: summary)
                 : _CustomerOverview(summary: summary),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: tokens.spaceLg),
           const _SectionHeader(title: 'Quick actions'),
-          const SizedBox(height: 12),
+          SizedBox(height: tokens.spaceMd),
           _QuickActions(isAdmin: user.isAdmin),
         ],
       ),
@@ -48,23 +55,23 @@ class _DashboardHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final tokens = context.ua;
+    final textTheme = Theme.of(context).textTheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Welcome back, $firstName', style: theme.textTheme.titleLarge),
-        const SizedBox(height: 4),
+        Text('Hey $firstName.', style: textTheme.headlineMedium),
+        SizedBox(height: tokens.spaceXs),
         Text(
-          isAdmin ? 'Platform overview' : 'Here\'s how your catalog is doing',
-          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
+          isAdmin ? 'Here is what is waiting on the desk.' : 'Your catalog at a glance.',
+          style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
         ),
       ],
     );
   }
 }
 
-/// Shared title (+ optional "View all") row for dashboard sections, so every
-/// section heading reads consistently.
 class _SectionHeader extends StatelessWidget {
   final String title;
   final VoidCallback? onViewAll;
@@ -93,6 +100,8 @@ class _CustomerOverview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -100,44 +109,41 @@ class _CustomerOverview extends StatelessWidget {
           crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.4,
+          mainAxisSpacing: tokens.spaceMd,
+          crossAxisSpacing: tokens.spaceMd,
+          childAspectRatio: 1.15,
           children: [
             StatTile(
               label: 'Withdrawable balance',
               value: AppFormatters.currency(summary.withdrawableBalance),
-              icon: Icons.account_balance_wallet_rounded,
+              icon: LucideIcons.wallet,
               onTap: () => context.push(Routes.financial),
             ),
             StatTile(
-              label: 'Total accumulated',
+              label: 'Total earned',
               value: AppFormatters.currency(summary.totalAccumulated),
-              icon: Icons.trending_up_rounded,
-              color: const Color(0xFF2ECC71),
+              icon: LucideIcons.trendingUp,
               onTap: () => context.push(Routes.financial),
             ),
             StatTile(
-              label: 'Pending withdrawals',
+              label: 'Pending payouts',
               value: AppFormatters.currency(summary.pendingWithdrawals),
-              icon: Icons.hourglass_top_rounded,
-              color: const Color(0xFFF39C12),
+              icon: LucideIcons.clock,
               onTap: () => context.push(Routes.financial),
             ),
             StatTile(
-              label: 'Unread notifications',
+              label: 'Unread alerts',
               value: '${summary.unreadNotifications}',
-              icon: Icons.notifications_active_rounded,
-              color: const Color(0xFF3498DB),
+              icon: LucideIcons.bell,
               onTap: () => context.push(Routes.notifications),
             ),
           ],
         ),
-        const SizedBox(height: 20),
+        SizedBox(height: tokens.spaceLg),
         _ReleaseGridSection(
           title: 'Recent releases',
           releases: summary.recentReleases,
-          emptyTitle: 'No releases yet',
+          emptyTitle: 'No releases yet. Start your first one.',
           onViewAll: () => context.push(Routes.releases),
         ),
       ],
@@ -152,6 +158,8 @@ class _AdminOverview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -159,44 +167,41 @@ class _AdminOverview extends StatelessWidget {
           crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.4,
+          mainAxisSpacing: tokens.spaceMd,
+          crossAxisSpacing: tokens.spaceMd,
+          childAspectRatio: 1.15,
           children: [
             StatTile(
-              label: 'Releases awaiting approval',
+              label: 'Awaiting approval',
               value: '${summary.pendingApprovalsCount ?? 0}',
-              icon: Icons.fact_check_outlined,
-              color: const Color(0xFFF39C12),
+              icon: LucideIcons.checkCheck,
               onTap: () => context.push('${Routes.releases}?status=submitted'),
             ),
             StatTile(
-              label: 'YTD earnings',
+              label: 'Year-to-date earnings',
               value: AppFormatters.compactCurrency(summary.yearToDateEarnings),
-              icon: Icons.attach_money_rounded,
-              color: const Color(0xFF2ECC71),
+              icon: LucideIcons.dollarSign,
               onTap: () => context.push(Routes.adminRoyalties),
             ),
             StatTile(
-              label: 'YTD streams',
+              label: 'Year-to-date streams',
               value: AppFormatters.number(summary.yearToDateStreams),
-              icon: Icons.graphic_eq_rounded,
+              icon: LucideIcons.audioWaveform,
               onTap: () => context.push(Routes.adminRoyalties),
             ),
             StatTile(
-              label: 'Unread notifications',
+              label: 'Unread alerts',
               value: '${summary.unreadNotifications}',
-              icon: Icons.notifications_active_rounded,
-              color: const Color(0xFF3498DB),
+              icon: LucideIcons.bell,
               onTap: () => context.push(Routes.notifications),
             ),
           ],
         ),
-        const SizedBox(height: 20),
+        SizedBox(height: tokens.spaceLg),
         _ReleaseGridSection(
           title: 'Awaiting approval',
           releases: summary.recentReleases,
-          emptyTitle: 'Nothing awaiting approval',
+          emptyTitle: 'Nothing waiting for review.',
           onViewAll: () => context.push('${Routes.releases}?status=submitted'),
         ),
       ],
@@ -204,12 +209,6 @@ class _AdminOverview extends StatelessWidget {
   }
 }
 
-/// Shared "release thumbnails" grid used by both the customer ("Recent
-/// releases") and admin ("Awaiting approval") dashboard overviews. Operates
-/// on the raw summary maps (`artwork_url`/`title`/`release_date`/`status`/
-/// `content_type`/`id`|`public_id`) rather than [ReleaseModel] since the
-/// dashboard summary endpoint returns a lightweight subset, not the full
-/// release resource.
 class _ReleaseGridSection extends StatelessWidget {
   final String title;
   final List<Map<String, dynamic>> releases;
@@ -225,24 +224,26 @@ class _ReleaseGridSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _SectionHeader(title: title, onViewAll: onViewAll),
         if (releases.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: EmptyState(icon: Icons.album_outlined, title: emptyTitle),
+            padding: EdgeInsets.symmetric(vertical: tokens.spaceBase),
+            child: EmptyState(icon: LucideIcons.disc3, title: emptyTitle),
           )
         else
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            padding: const EdgeInsets.only(top: 12),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            padding: EdgeInsets.only(top: tokens.spaceMd),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              mainAxisSpacing: 20,
-              crossAxisSpacing: 16,
+              mainAxisSpacing: tokens.spaceLg,
+              crossAxisSpacing: tokens.spaceBase,
               childAspectRatio: 0.62,
             ),
             itemCount: releases.length,
@@ -260,12 +261,14 @@ class _DashboardReleaseTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final tokens = context.ua;
+    final textTheme = Theme.of(context).textTheme;
     final artworkUrl = release['artwork_url']?.toString();
     final isVideo = release['content_type'] == 'video';
+    final title = release['title']?.toString() ?? 'Untitled';
 
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(tokens.radiusLg),
       onTap: () {
         final id = release['public_id'] ?? release['id'];
         context.push(isVideo ? '/video-releases/$id' : '/releases/$id');
@@ -275,66 +278,29 @@ class _DashboardReleaseTile extends StatelessWidget {
         children: [
           AspectRatio(
             aspectRatio: 1,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: artworkUrl != null
-                  ? Image.network(
-                      artworkUrl,
-                      fit: BoxFit.cover,
-                      loadingBuilder: (context, child, progress) => progress == null
-                          ? child
-                          : ColoredBox(
-                              color: theme.colorScheme.surfaceContainerHighest,
-                              child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                            ),
-                      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) => wasSynchronouslyLoaded
-                          ? child
-                          : AnimatedOpacity(
-                              opacity: frame == null ? 0 : 1,
-                              duration: const Duration(milliseconds: 300),
-                              curve: Curves.easeOut,
-                              child: child,
-                            ),
-                      errorBuilder: (context, error, stackTrace) => _DashboardArtworkPlaceholder(isVideo: isVideo),
-                    )
-                  : _DashboardArtworkPlaceholder(isVideo: isVideo),
+            child: UAPhoto(
+              networkUrl: artworkUrl,
+              semanticLabel: '$title artwork',
+              fallbackIcon: isVideo ? LucideIcons.film : LucideIcons.disc3,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: tokens.spaceSm),
           Text(
-            release['title']?.toString() ?? 'Untitled',
+            title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+            style: textTheme.titleSmall,
           ),
-          const SizedBox(height: 2),
+          SizedBox(height: tokens.spaceXs / 2),
           Text(
             AppFormatters.date(release['release_date']?.toString()),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+            style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: tokens.spaceXs),
           StatusBadge(status: release['status']?.toString() ?? 'draft'),
         ],
-      ),
-    );
-  }
-}
-
-class _DashboardArtworkPlaceholder extends StatelessWidget {
-  final bool isVideo;
-
-  const _DashboardArtworkPlaceholder({required this.isVideo});
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: Theme.of(context).colorScheme.primaryContainer,
-      child: Icon(
-        isVideo ? Icons.movie_outlined : Icons.album_outlined,
-        size: 36,
-        color: Theme.of(context).colorScheme.onPrimaryContainer,
       ),
     );
   }
@@ -347,27 +313,28 @@ class _QuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     final actions = isAdmin
         ? [
-            ('Approval queue', Icons.fact_check_outlined, '${Routes.releases}?status=submitted'),
-            ('Users', Icons.group_outlined, Routes.adminUsers),
-            ('Support tickets', Icons.support_agent_rounded, Routes.tickets),
-            ('System settings', Icons.settings_outlined, Routes.adminSettings),
+            ('Approval queue', LucideIcons.checkCheck, '${Routes.releases}?status=submitted'),
+            ('Users', LucideIcons.users, Routes.adminUsers),
+            ('Support tickets', LucideIcons.lifeBuoy, Routes.tickets),
+            ('System settings', LucideIcons.settings, Routes.adminSettings),
           ]
         : [
-            ('New release', Icons.add_circle_outline_rounded, Routes.releaseCreate),
-            ('My artists', Icons.mic_external_on_outlined, Routes.artists),
-            ('Smart links', Icons.link_rounded, Routes.smartLinks),
-            ('Support', Icons.support_agent_rounded, Routes.tickets),
+            ('New release', LucideIcons.plus, Routes.releaseCreate),
+            ('My artists', LucideIcons.mic, Routes.artists),
+            ('Smart links', LucideIcons.link, Routes.smartLinks),
+            ('Support', LucideIcons.lifeBuoy, Routes.tickets),
           ];
 
     return Wrap(
-      spacing: 10,
-      runSpacing: 10,
+      spacing: tokens.spaceSm,
+      runSpacing: tokens.spaceSm,
       children: [
         for (final (label, icon, route) in actions)
           ActionChip(
-            avatar: Icon(icon, size: 18),
+            avatar: Icon(icon, size: UAIconSize.sm),
             label: Text(label),
             onPressed: () => context.push(route),
           ),

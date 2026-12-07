@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import 'admin_user_models.dart';
@@ -46,13 +49,14 @@ class _AdminUserDetailScreenState extends ConsumerState<AdminUserDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final userAsync = ref.watch(adminUserDetailProvider(widget.userId));
+    final tokens = context.ua;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('User'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(LucideIcons.pencil),
             onPressed: () async {
               await context.push('/admin/users/${widget.userId}/edit');
               ref.invalidate(adminUserDetailProvider(widget.userId));
@@ -66,25 +70,27 @@ class _AdminUserDetailScreenState extends ConsumerState<AdminUserDetailScreen> {
           value: userAsync,
           onRetry: () => ref.invalidate(adminUserDetailProvider(widget.userId)),
           data: (user) => ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
             children: [
               Center(
                 child: Column(
                   children: [
-                    CircleAvatar(
-                      radius: 40,
-                      backgroundImage: user.profilePhotoUrl != null ? NetworkImage(user.profilePhotoUrl!) : null,
-                      child: user.profilePhotoUrl == null
-                          ? Text(user.name.isNotEmpty ? user.name[0].toUpperCase() : '?', style: const TextStyle(fontSize: 28))
-                          : null,
+                    UAPhoto(
+                      semanticLabel: user.name,
+                      networkUrl: user.profilePhotoUrl,
+                      width: tokens.spaceXxxl,
+                      height: tokens.spaceXxxl,
+                      radius: UARadius.pill,
+                      grain: false,
+                      fallbackIcon: LucideIcons.user,
                     ),
-                    const SizedBox(height: 8),
-                    Text(user.name, style: Theme.of(context).textTheme.titleLarge),
+                    SizedBox(height: tokens.spaceSm),
+                    Text(user.name, style: Theme.of(context).textTheme.headlineSmall),
                     Text(user.email, style: Theme.of(context).textTheme.bodyMedium),
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: tokens.spaceLg),
               SectionCard(
                 title: 'Account',
                 child: Column(
@@ -95,7 +101,7 @@ class _AdminUserDetailScreenState extends ConsumerState<AdminUserDetailScreen> {
                           ? const Text('—', textAlign: TextAlign.right)
                           : Wrap(
                               alignment: WrapAlignment.end,
-                              spacing: 6,
+                              spacing: tokens.spaceXs,
                               children: user.roles.map((r) => StatusBadge(status: r)).toList(),
                             ),
                     ),
@@ -103,22 +109,22 @@ class _AdminUserDetailScreenState extends ConsumerState<AdminUserDetailScreen> {
                     LabeledValue(
                       label: 'Email verified',
                       valueWidget: Icon(
-                        user.emailVerified ? Icons.check_circle_rounded : Icons.cancel_outlined,
-                        color: user.emailVerified ? Colors.green : Theme.of(context).colorScheme.outline,
-                        size: 20,
+                        user.emailVerified ? LucideIcons.circleCheck : LucideIcons.circleX,
+                        color: user.emailVerified ? tokens.ink : tokens.mutedInk,
+                        size: UAIconSize.sm,
                       ),
                     ),
                     LabeledValue(label: 'Joined', value: AppFormatters.date(user.createdAt?.toIso8601String())),
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: tokens.spaceBase),
               SectionCard(
                 title: 'Labels',
                 child: user.labels.isEmpty
-                    ? const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8),
-                        child: Text('Not a member of any label.'),
+                    ? Padding(
+                        padding: EdgeInsets.symmetric(vertical: tokens.spaceSm),
+                        child: const Text('Not a member of any label.'),
                       )
                     : Column(
                         children: user.labels
@@ -130,11 +136,10 @@ class _AdminUserDetailScreenState extends ConsumerState<AdminUserDetailScreen> {
                             .toList(),
                       ),
               ),
-              const SizedBox(height: 24),
-              AppButton(
+              SizedBox(height: tokens.spaceLg),
+              UAButton.secondary(
                 label: 'Delete user',
-                icon: Icons.delete_outline_rounded,
-                color: Theme.of(context).colorScheme.error,
+                icon: LucideIcons.trash2,
                 onPressed: _busy ? null : () => _delete(user),
               ),
             ],

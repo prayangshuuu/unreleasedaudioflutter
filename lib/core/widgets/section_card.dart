@@ -1,69 +1,89 @@
 import 'package:flutter/material.dart';
 
-/// A titled card used to group related fields/stats throughout the app
-/// (release detail sections, financial summaries, settings groups, ...).
+import '../theme/ua_spacing.dart';
+import '../theme/ua_tokens.dart';
+import 'ua_card.dart';
+
+/// Titled card grouping related fields or stats using [UACard].
 class SectionCard extends StatelessWidget {
   final String? title;
   final Widget? trailing;
   final Widget child;
-  final EdgeInsets padding;
+  final EdgeInsetsGeometry? padding;
 
   const SectionCard({
     super.key,
     this.title,
     this.trailing,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: padding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (title != null) ...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(title!, style: Theme.of(context).textTheme.titleMedium),
-                  ?trailing,
-                ],
-              ),
-              const SizedBox(height: 12),
-            ],
-            child,
+    final tokens = context.ua;
+    final textTheme = Theme.of(context).textTheme;
+
+    return UACard(
+      padding: padding ?? EdgeInsets.all(tokens.spaceLg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(title!, style: textTheme.titleMedium),
+                ),
+                ?trailing,
+              ],
+            ),
+            SizedBox(height: tokens.spaceMd),
           ],
-        ),
+          child,
+        ],
       ),
     );
   }
 }
 
-/// Compact label/value row, e.g. inside a [SectionCard] for detail screens.
+/// Compact label/value row inside a [SectionCard] for detail screens.
 class LabeledValue extends StatelessWidget {
   final String label;
   final String value;
   final Widget? valueWidget;
 
-  const LabeledValue({super.key, required this.label, this.value = '', this.valueWidget});
+  const LabeledValue({
+    super.key,
+    required this.label,
+    this.value = '',
+    this.valueWidget,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final tokens = context.ua;
+    final textTheme = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: EdgeInsets.symmetric(vertical: tokens.spaceXs),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline)),
+            child: Text(
+              label,
+              style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
+            ),
           ),
+          SizedBox(width: tokens.spaceSm),
           Expanded(
             child: valueWidget ??
-                Text(value, textAlign: TextAlign.right, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                Text(
+                  value,
+                  textAlign: TextAlign.right,
+                  style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                ),
           ),
         ],
       ),
@@ -71,7 +91,7 @@ class LabeledValue extends StatelessWidget {
   }
 }
 
-/// A stat tile for dashboard overview grids.
+/// A flat stat tile for dashboard and financial overview grids.
 class StatTile extends StatelessWidget {
   final String label;
   final String value;
@@ -90,44 +110,40 @@ class StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final tileColor = color ?? theme.colorScheme.primary;
+    final tokens = context.ua;
+    final textTheme = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: tileColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(icon, color: tileColor, size: 16),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                value,
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+    return UACard(
+      padding: EdgeInsets.all(tokens.spaceBase),
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: EdgeInsets.all(tokens.spaceSm),
+            decoration: BoxDecoration(
+              color: isDark ? tokens.coral : tokens.coral20,
+              borderRadius: BorderRadius.circular(tokens.radiusSm),
+            ),
+            child: Icon(icon, color: tokens.jet, size: UAIconSize.sm),
           ),
-        ),
+          SizedBox(height: tokens.spaceMd),
+          Text(
+            value,
+            style: textTheme.headlineSmall,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          SizedBox(height: tokens.spaceXs / 2),
+          Text(
+            label,
+            style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }

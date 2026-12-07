@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../../core/theme/ua_tokens.dart';
+import '../../../core/widgets/widgets.dart';
 
 /// One row of a nested "child" list edited alongside a parent record — a
 /// sub-genre, a country, or a credit role. [id] is null for a brand-new row
@@ -44,6 +48,7 @@ Future<ParentChildResult?> showParentChildEditor(
     builder: (context) {
       return StatefulBuilder(
         builder: (context, setState) {
+          final tokens = context.ua;
           return AlertDialog(
             title: Text(title),
             content: SizedBox(
@@ -60,13 +65,13 @@ Future<ParentChildResult?> showParentChildEditor(
                         decoration: InputDecoration(labelText: parentLabel),
                         validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: tokens.spaceBase),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(childLabel, style: Theme.of(context).textTheme.titleSmall),
                           IconButton(
-                            icon: const Icon(Icons.add_circle_outline),
+                            icon: const Icon(LucideIcons.circlePlus),
                             onPressed: () => setState(() {
                               children.add(ChildItemDraft(extra: extraLabel != null ? '' : null));
                             }),
@@ -75,7 +80,7 @@ Future<ParentChildResult?> showParentChildEditor(
                       ),
                       for (final child in children)
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
+                          padding: EdgeInsets.only(bottom: tokens.spaceSm),
                           child: Row(
                             children: [
                               Expanded(
@@ -87,7 +92,7 @@ Future<ParentChildResult?> showParentChildEditor(
                                 ),
                               ),
                               if (extraLabel != null) ...[
-                                const SizedBox(width: 8),
+                                SizedBox(width: tokens.spaceSm),
                                 Expanded(
                                   child: TextFormField(
                                     controller: child.extraController,
@@ -97,7 +102,7 @@ Future<ParentChildResult?> showParentChildEditor(
                                 ),
                               ],
                               IconButton(
-                                icon: const Icon(Icons.remove_circle_outline),
+                                icon: const Icon(LucideIcons.circleMinus),
                                 onPressed: () => setState(() {
                                   if (child.id != null) deletedIds.add(child.id!);
                                   children.remove(child);
@@ -108,10 +113,10 @@ Future<ParentChildResult?> showParentChildEditor(
                         ),
                       if (children.isEmpty)
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          padding: EdgeInsets.symmetric(vertical: tokens.spaceSm),
                           child: Text(
                             'Add at least one.',
-                            style: TextStyle(color: Theme.of(context).colorScheme.outline),
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
                           ),
                         ),
                     ],
@@ -121,7 +126,9 @@ Future<ParentChildResult?> showParentChildEditor(
             ),
             actions: [
               TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-              FilledButton(
+              UAButton.primary(
+                label: 'Save',
+                expand: false,
                 onPressed: () {
                   if (!(formKey.currentState?.validate() ?? false)) return;
                   if (children.isEmpty) return;
@@ -134,7 +141,6 @@ Future<ParentChildResult?> showParentChildEditor(
                     ),
                   );
                 },
-                child: const Text('Save'),
               ),
             ],
           );

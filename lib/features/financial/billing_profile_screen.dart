@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/router/route_names.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'repositories/billing_repository.dart';
 
@@ -54,13 +57,14 @@ class _BillingProfileScreenState extends ConsumerState<BillingProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final overviewAsync = ref.watch(billingProfileProvider);
+    final tokens = context.ua;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Billing profile'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.description_outlined),
+            icon: const Icon(LucideIcons.fileText, size: UAIconSize.md),
             tooltip: 'Tax information',
             onPressed: () => context.push(Routes.taxInfo),
           ),
@@ -77,7 +81,7 @@ class _BillingProfileScreenState extends ConsumerState<BillingProfileScreen> {
             _initialized = true;
           }
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -90,28 +94,28 @@ class _BillingProfileScreenState extends ConsumerState<BillingProfileScreen> {
                           : 'No tax rate configured.',
                     ),
                   ),
-                if (overview.taxEnabled) const SizedBox(height: 16),
+                if (overview.taxEnabled) SizedBox(height: tokens.spaceBase),
                 TextField(
                   controller: _addressController,
                   maxLines: 2,
                   decoration: const InputDecoration(labelText: 'Billing address'),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: tokens.spaceMd),
                 TextField(
                   controller: _countryController,
                   decoration: const InputDecoration(labelText: 'Billing country *'),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: tokens.spaceMd),
                 TextField(
                   controller: _vatController,
                   decoration: const InputDecoration(labelText: 'VAT number (optional)'),
                 ),
-                const SizedBox(height: 20),
-                AppButton(label: 'Save billing profile', onPressed: _save, isLoading: _saving),
-                const SizedBox(height: 12),
-                AppOutlinedButton(
+                SizedBox(height: tokens.spaceLg),
+                UAButton.primary(label: 'Save billing profile', onPressed: _save, isLoading: _saving),
+                SizedBox(height: tokens.spaceMd),
+                UAButton.ghost(
                   label: 'Tax information',
-                  icon: Icons.description_outlined,
+                  icon: LucideIcons.fileText,
                   onPressed: () => context.push(Routes.taxInfo),
                 ),
               ],

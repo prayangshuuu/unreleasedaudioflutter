@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/auth/auth_provider.dart';
@@ -78,27 +79,28 @@ class _TerritoriesScreenState extends ConsumerState<TerritoriesScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Territories')),
       floatingActionButton: isAdmin
-          ? FloatingActionButton(onPressed: _addContinent, child: const Icon(Icons.add))
+          ? FloatingActionButton(onPressed: _addContinent, child: const Icon(LucideIcons.plus))
           : null,
       body: PaginatedListView<ContinentModel>(
         key: _listKey,
         fetchPage: _fetchPage,
-        emptyIcon: Icons.public_outlined,
+        emptyIcon: LucideIcons.globe,
         emptyTitle: 'No territories yet',
-        itemBuilder: (context, continent) => Card(
+        itemBuilder: (context, continent) => UACard(
+          onTap: () async {
+            await context.push('/admin/catalog/territories/${continent.id}');
+            _listKey.currentState?.refresh();
+          },
           child: ListTile(
+            contentPadding: EdgeInsets.zero,
             title: Text(continent.name),
             subtitle: Text('${continent.countriesCount ?? continent.countries.length} countries'),
             trailing: isAdmin
                 ? IconButton(
-                    icon: const Icon(Icons.delete_outline),
+                    icon: const Icon(LucideIcons.trash2),
                     onPressed: () => _deleteContinent(continent),
                   )
-                : const Icon(Icons.chevron_right),
-            onTap: () async {
-              await context.push('/admin/catalog/territories/${continent.id}');
-              _listKey.currentState?.refresh();
-            },
+                : const Icon(LucideIcons.chevronRight),
           ),
         ),
       ),

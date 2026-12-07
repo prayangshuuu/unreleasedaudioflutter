@@ -52,7 +52,7 @@ final List<RouteBase> webhooksRoutes = [
             loading: () => const Scaffold(body: LoadingState()),
             error: (error, stack) => Scaffold(
               body: ErrorState(
-                message: error is ApiException ? error.message : 'Failed to load webhook.',
+                message: error is ApiException ? error.message : "Couldn't load webhook.",
                 onRetry: () => ref.invalidate(webhookDetailProvider(id)),
               ),
             ),

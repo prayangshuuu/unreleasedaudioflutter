@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import 'artist_form_screen.dart';
@@ -46,6 +49,8 @@ class ArtistDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final artistAsync = ref.watch(artistDetailProvider(artistId));
+    final tokens = context.ua;
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -53,38 +58,45 @@ class ArtistDetailScreen extends ConsumerWidget {
         actions: [
           artistAsync.maybeWhen(
             data: (artist) => IconButton(
-              icon: const Icon(Icons.edit_outlined),
+              tooltip: 'Edit artist',
+              icon: const Icon(LucideIcons.pencil, size: UAIconSize.md),
               onPressed: () => _edit(context, ref, artist),
             ),
             orElse: () => const SizedBox.shrink(),
           ),
-          IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _delete(context, ref)),
+          IconButton(
+            tooltip: 'Delete artist',
+            icon: const Icon(LucideIcons.trash2, size: UAIconSize.md),
+            onPressed: () => _delete(context, ref),
+          ),
         ],
       ),
       body: AsyncValueView(
         value: artistAsync,
         onRetry: () => ref.invalidate(artistDetailProvider(artistId)),
         data: (artist) => ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
           children: [
             Center(
               child: Column(
                 children: [
                   CircleAvatar(
                     radius: 40,
+                    backgroundColor: tokens.coral20,
+                    foregroundColor: tokens.jet,
                     child: Text(
                       artist.displayName.isNotEmpty ? artist.displayName[0].toUpperCase() : '?',
-                      style: const TextStyle(fontSize: 28),
+                      style: textTheme.headlineMedium?.copyWith(color: tokens.jet),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  Text(artist.displayName, style: Theme.of(context).textTheme.titleLarge),
+                  SizedBox(height: tokens.spaceMd),
+                  Text(artist.displayName, style: textTheme.titleLarge),
                   if (artist.stageName != null && artist.stageName!.isNotEmpty && artist.stageName != artist.name)
-                    Text(artist.name, style: Theme.of(context).textTheme.bodyMedium),
+                    Text(artist.name, style: textTheme.bodyMedium?.copyWith(color: tokens.mutedInk)),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: tokens.spaceLg),
             SectionCard(
               title: 'Overview',
               child: Column(
@@ -95,11 +107,11 @@ class ArtistDetailScreen extends ConsumerWidget {
               ),
             ),
             if (artist.bio != null && artist.bio!.isNotEmpty) ...[
-              const SizedBox(height: 16),
+              SizedBox(height: tokens.spaceBase),
               SectionCard(title: 'Bio', child: Text(artist.bio!)),
             ],
             if (!artist.socialLinks.isEmpty) ...[
-              const SizedBox(height: 16),
+              SizedBox(height: tokens.spaceBase),
               SectionCard(
                 title: 'Social & streaming',
                 child: Column(
@@ -128,6 +140,8 @@ class _LinkRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return LabeledValue(
       label: label,
       valueWidget: InkWell(
@@ -137,7 +151,12 @@ class _LinkRow extends StatelessWidget {
           textAlign: TextAlign.right,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w600),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: tokens.linkColor,
+                fontWeight: FontWeight.w600,
+                decoration: isDark ? TextDecoration.none : TextDecoration.underline,
+                decorationColor: tokens.linkColor,
+              ),
         ),
       ),
     );

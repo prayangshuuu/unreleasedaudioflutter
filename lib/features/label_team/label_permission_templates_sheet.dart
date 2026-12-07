@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'label_team_models.dart';
 import 'label_team_repository.dart';
@@ -56,7 +59,7 @@ class _TemplatesSheetState extends ConsumerState<_TemplatesSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Name')),
-                const SizedBox(height: 8),
+                SizedBox(height: context.ua.spaceSm),
                 Text('Permissions', style: Theme.of(context).textTheme.labelLarge),
                 ...kLabelPermissionKeys.map((k) => CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
@@ -70,7 +73,7 @@ class _TemplatesSheetState extends ConsumerState<_TemplatesSheet> {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Save')),
+            UAButton.primary(label: 'Save', expand: false, onPressed: () => Navigator.pop(context, true)),
           ],
         ),
       ),
@@ -118,13 +121,14 @@ class _TemplatesSheetState extends ConsumerState<_TemplatesSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 16,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          left: tokens.screenHorizontal,
+          right: tokens.screenHorizontal,
+          top: tokens.spaceBase,
+          bottom: MediaQuery.of(context).viewInsets.bottom + tokens.spaceBase,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -134,7 +138,11 @@ class _TemplatesSheetState extends ConsumerState<_TemplatesSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text('Permission templates', style: Theme.of(context).textTheme.titleMedium),
-                IconButton(icon: const Icon(Icons.add_rounded), onPressed: () => _editTemplate()),
+                IconButton(
+                  tooltip: 'New template',
+                  icon: const Icon(LucideIcons.plus, size: UAIconSize.md),
+                  onPressed: () => _editTemplate(),
+                ),
               ],
             ),
             ConstrainedBox(
@@ -143,16 +151,19 @@ class _TemplatesSheetState extends ConsumerState<_TemplatesSheet> {
                 future: _future,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState != ConnectionState.done) {
-                    return const Padding(padding: EdgeInsets.all(24), child: LoadingState());
+                    return Padding(
+                      padding: EdgeInsets.all(tokens.spaceLg),
+                      child: const LoadingState(),
+                    );
                   }
                   if (snapshot.hasError) {
-                    return ErrorState(message: 'Failed to load templates.', onRetry: () => setState(_load));
+                    return ErrorState(message: 'Couldn\'t load templates. Try again.', onRetry: () => setState(_load));
                   }
                   final templates = snapshot.data ?? const [];
                   if (templates.isEmpty) {
-                    return const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: EmptyState(icon: Icons.rule_folder_outlined, title: 'No templates yet'),
+                    return Padding(
+                      padding: EdgeInsets.all(tokens.spaceLg),
+                      child: const EmptyState(icon: LucideIcons.shieldCheck, title: 'No templates yet.'),
                     );
                   }
                   return ListView.builder(
@@ -165,7 +176,8 @@ class _TemplatesSheetState extends ConsumerState<_TemplatesSheet> {
                         subtitle: Text(t.permissions.entries.where((e) => e.value).map((e) => e.key).join(', ')),
                         onTap: () => _editTemplate(existing: t),
                         trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline_rounded),
+                          tooltip: 'Delete template',
+                          icon: const Icon(LucideIcons.trash2, size: UAIconSize.md),
                           onPressed: () => _deleteTemplate(t),
                         ),
                       );

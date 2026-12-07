@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../theme/app_theme.dart';
+import 'ua_tag.dart';
 
-/// Small colored pill for any status string (release status, ticket status,
-/// invoice status, withdrawal status, ...). Color is derived automatically
-/// from the status text via [StatusColors].
+/// Brand-compliant status pill rendered via [UATag] using Coral / Coral-20 / Jet
+/// pairings (no off-brand red/green/amber/blue).
 class StatusBadge extends StatelessWidget {
   final String status;
   final String? label;
@@ -13,30 +13,36 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = StatusColors.forStatus(status);
     final text = label ?? _humanize(status);
-
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOut,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: AnimatedDefaultTextStyle(
-        duration: const Duration(milliseconds: 250),
-        style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700),
-        child: Text(text),
-      ),
-    );
+    final (variant, icon) = _styleFor(status);
+    return UATag(text: text, variant: variant, icon: icon);
   }
 
-  static String _humanize(String value) {
-    return value
-        .replaceAll('_', ' ')
-        .split(' ')
-        .map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1)}')
-        .join(' ');
+  static (UATagVariant, IconData?) _styleFor(String status) {
+    switch (status.toLowerCase()) {
+      case 'live':
+      case 'active':
+      case 'approved':
+      case 'paid':
+      case 'accepted':
+      case 'resolved':
+      case 'completed':
+      case 'ready':
+        return (UATagVariant.coral, null);
+      case 'rejected':
+      case 'failed':
+      case 'void':
+      case 'revoked':
+      case 'expired':
+      case 'takedown':
+      case 'takedown_requested':
+      case 'cancelled':
+      case 'closed':
+        return (UATagVariant.jet, LucideIcons.circleAlert);
+      default:
+        return (UATagVariant.tint, null);
+    }
   }
+
+  static String _humanize(String value) => value.replaceAll('_', ' ');
 }

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'release_models.dart';
 import 'release_repository.dart';
@@ -61,7 +63,7 @@ class _ReleaseTransferScreenState extends ConsumerState<ReleaseTransferScreen> {
       final release = await ref.read(releaseRepositoryProvider).transferConfirm(_preview!);
       if (!mounted) return;
       if (release != null) {
-        showAppSnackBar(context, 'Release imported successfully.');
+        showAppSnackBar(context, 'Release imported.');
         context.pushReplacement('/releases/${release.id}/edit');
       } else {
         showAppSnackBar(context, 'Import request sent — check your Releases list shortly.');
@@ -76,29 +78,41 @@ class _ReleaseTransferScreenState extends ConsumerState<ReleaseTransferScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return Scaffold(
-      appBar: AppBar(title: const Text('Import Release')),
+      appBar: AppBar(title: const Text('Import release')),
       body: AbsorbPointer(
         absorbing: _busy,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
           children: [
             Text(
-              'Paste a UPC, or a Spotify/Apple Music album link, to import the release as a new draft.',
+              'Paste a UPC, or a Spotify or Apple Music link, to bring it in as a draft.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
-            const SizedBox(height: 16),
-            TextField(
+            SizedBox(height: tokens.spaceBase),
+            UATextField(
               controller: _inputController,
-              decoration: const InputDecoration(labelText: 'UPC or album URL', hintText: 'e.g. 194399999999'),
+              label: 'UPC or album URL',
+              hintText: 'e.g. 194399999999',
             ),
-            const SizedBox(height: 12),
-            AppButton(label: 'Preview', isLoading: _busy && _preview == null, onPressed: _runPreview, icon: Icons.search),
+            SizedBox(height: tokens.spaceMd),
+            UAButton.primary(
+              label: 'Preview',
+              isLoading: _busy && _preview == null,
+              onPressed: _runPreview,
+              icon: LucideIcons.search,
+            ),
             if (_preview != null) ...[
-              const SizedBox(height: 24),
+              SizedBox(height: tokens.spaceLg),
               _PreviewCard(preview: _preview!),
-              const SizedBox(height: 16),
-              AppButton(label: 'Import as draft', isLoading: _busy, onPressed: _confirm, icon: Icons.download_outlined),
+              SizedBox(height: tokens.spaceBase),
+              UAButton.primary(
+                label: 'Import as draft',
+                isLoading: _busy,
+                onPressed: _confirm,
+                icon: LucideIcons.download,
+              ),
             ],
           ],
         ),
@@ -114,17 +128,21 @@ class _PreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return SectionCard(
       title: preview.title,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (preview.artworkUrl != null)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.network(preview.artworkUrl!, height: 160, width: 160, fit: BoxFit.cover),
+            UAPhoto(
+              networkUrl: preview.artworkUrl,
+              semanticLabel: '${preview.title} artwork',
+              height: 160,
+              width: 160,
+              radius: tokens.radiusMd,
             ),
-          const SizedBox(height: 12),
+          SizedBox(height: tokens.spaceMd),
           LabeledValue(
             label: 'Artists',
             value: preview.artists.map(MappedReleaseModel.artistName).where((n) => n.isNotEmpty).join(', '),
@@ -132,14 +150,14 @@ class _PreviewCard extends StatelessWidget {
           if (preview.label != null) LabeledValue(label: 'Label', value: preview.label!),
           if (preview.upc != null) LabeledValue(label: 'UPC', value: preview.upc!),
           LabeledValue(label: 'Source', value: preview.source),
-          const SizedBox(height: 12),
+          SizedBox(height: tokens.spaceMd),
           Text('Tracks (${preview.tracks.length})', style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: 8),
+          SizedBox(height: tokens.spaceSm),
           ...preview.tracks.map((t) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
+                padding: EdgeInsets.symmetric(vertical: tokens.spaceXs),
                 child: Row(
                   children: [
-                    SizedBox(width: 28, child: Text('${t.trackNumber}.')),
+                    SizedBox(width: tokens.spaceXl, child: Text('${t.trackNumber}.')),
                     Expanded(child: Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
                     Text(t.durationFormatted, style: Theme.of(context).textTheme.bodySmall),
                   ],

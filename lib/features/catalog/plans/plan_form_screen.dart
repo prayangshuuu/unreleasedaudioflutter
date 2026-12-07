@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/theme/ua_tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import 'plan_repository.dart';
 
@@ -148,31 +149,33 @@ class _PlanFormScreenState extends ConsumerState<PlanFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
+
     return Scaffold(
       appBar: AppBar(title: Text(_isEditing ? 'Edit plan' : 'New plan')),
       body: _initialLoading
           ? const LoadingState()
           : _loadError != null
-              ? ErrorState(message: 'Failed to load plan.', onRetry: _load)
+              ? ErrorState(message: "Couldn't load plan. Try again.", onRetry: _load)
               : AbsorbPointer(
                   absorbing: _loading,
                   child: Form(
                     key: _formKey,
                     child: ListView(
-                      padding: const EdgeInsets.all(16),
+                      padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
                       children: [
                         TextFormField(
                           controller: _nameController,
                           decoration: const InputDecoration(labelText: 'Name'),
                           validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         TextFormField(
                           controller: _slugController,
                           decoration: const InputDecoration(labelText: 'Slug'),
                           validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         Row(
                           children: [
                             Expanded(
@@ -182,7 +185,7 @@ class _PlanFormScreenState extends ConsumerState<PlanFormScreen> {
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            SizedBox(width: tokens.spaceMd),
                             Expanded(
                               child: TextFormField(
                                 controller: _yearlyPriceController,
@@ -192,7 +195,7 @@ class _PlanFormScreenState extends ConsumerState<PlanFormScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         Row(
                           children: [
                             Expanded(
@@ -203,7 +206,7 @@ class _PlanFormScreenState extends ConsumerState<PlanFormScreen> {
                                 validator: (v) => (int.tryParse(v ?? '') ?? -1) < 0 ? 'Required' : null,
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            SizedBox(width: tokens.spaceMd),
                             Expanded(
                               child: TextFormField(
                                 controller: _maxArtistsController,
@@ -214,7 +217,7 @@ class _PlanFormScreenState extends ConsumerState<PlanFormScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         Row(
                           children: [
                             Expanded(
@@ -225,7 +228,7 @@ class _PlanFormScreenState extends ConsumerState<PlanFormScreen> {
                                 validator: (v) => (int.tryParse(v ?? '') ?? -1) < 0 ? 'Required' : null,
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            SizedBox(width: tokens.spaceMd),
                             Expanded(
                               child: TextFormField(
                                 controller: _maxUsersController,
@@ -236,7 +239,7 @@ class _PlanFormScreenState extends ConsumerState<PlanFormScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tokens.spaceMd),
                         DropdownButtonFormField<String?>(
                           initialValue: _assignRoleOnPurchase,
                           decoration: const InputDecoration(labelText: 'Assign role on purchase'),
@@ -248,16 +251,16 @@ class _PlanFormScreenState extends ConsumerState<PlanFormScreen> {
                           onChanged: (v) => setState(() => _assignRoleOnPurchase = v),
                         ),
                         if (_isEditing) ...[
-                          const SizedBox(height: 20),
+                          SizedBox(height: tokens.spaceLg),
                           Text('Other plan attributes', style: Theme.of(context).textTheme.titleSmall),
-                          const SizedBox(height: 4),
+                          SizedBox(height: tokens.spaceXs),
                           Text(
                             'Not editable from this app — managed elsewhere.',
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
-                          const SizedBox(height: 8),
+                          SizedBox(height: tokens.spaceSm),
                           Wrap(
-                            spacing: 8,
+                            spacing: tokens.spaceSm,
                             children: [
                               StatusBadge(status: _distributionEnabled ? 'active' : 'inactive', label: 'Distribution'),
                               StatusBadge(status: _analyticsEnabled ? 'active' : 'inactive', label: 'Analytics'),
@@ -266,8 +269,8 @@ class _PlanFormScreenState extends ConsumerState<PlanFormScreen> {
                             ],
                           ),
                         ],
-                        const SizedBox(height: 20),
-                        AppButton(label: 'Save', onPressed: _save, isLoading: _loading),
+                        SizedBox(height: tokens.spaceLg),
+                        UAButton.primary(label: 'Save', onPressed: _save, isLoading: _loading),
                       ],
                     ),
                   ),

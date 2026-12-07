@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'financial_route_paths.dart';
 import 'models/royalty_release.dart';
 import 'repositories/royalty_repository.dart';
 
-/// Release picker for admin royalty entry — `Routes.adminRoyalties`. Tapping
-/// a release opens the per-track monthly entry form.
+/// Release picker for admin royalty entry — `Routes.adminRoyalties`.
 class AdminRoyaltyReleasesScreen extends ConsumerStatefulWidget {
   const AdminRoyaltyReleasesScreen({super.key});
 
@@ -29,16 +31,17 @@ class _AdminRoyaltyReleasesScreenState extends ConsumerState<AdminRoyaltyRelease
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return Scaffold(
       appBar: AppBar(title: const Text('Royalty entry')),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            padding: EdgeInsets.only(left: tokens.screenHorizontal, top: tokens.spaceMd, right: tokens.screenHorizontal),
             child: TextField(
               controller: _searchController,
               decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search_rounded),
+                prefixIcon: Icon(LucideIcons.search, size: UAIconSize.md),
                 hintText: 'Search releases…',
                 isDense: true,
               ),
@@ -52,11 +55,15 @@ class _AdminRoyaltyReleasesScreenState extends ConsumerState<AdminRoyaltyRelease
             child: PaginatedListView<RoyaltyReleaseOption>(
               key: _listKey,
               fetchPage: (page) => ref.read(royaltyRepositoryProvider).releases(page: page, search: _search),
-              emptyIcon: Icons.album_outlined,
-              emptyTitle: 'No releases found',
+              emptyIcon: LucideIcons.disc3,
+              emptyTitle: 'No releases found.',
               itemBuilder: (context, release) => Card(
                 child: ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.album_outlined)),
+                  leading: CircleAvatar(
+                    backgroundColor: tokens.coral20,
+                    foregroundColor: tokens.jet,
+                    child: const Icon(LucideIcons.disc3, size: UAIconSize.sm),
+                  ),
                   title: Text(release.title, maxLines: 1, overflow: TextOverflow.ellipsis),
                   subtitle: Text([
                     if (release.label != null) release.label!,

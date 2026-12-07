@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/api/api_providers.dart';
 import '../../core/auth/auth_provider.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/file_download_helper.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
@@ -149,14 +152,14 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
       appBar: AppBar(
         title: Text(_invoice?.invoiceNumber ?? 'Invoice'),
         actions: [
-          IconButton(icon: const Icon(Icons.picture_as_pdf_outlined), tooltip: 'Download PDF', onPressed: _downloadPdf),
+          IconButton(icon: const Icon(LucideIcons.fileText, size: UAIconSize.md), tooltip: 'Download PDF', onPressed: _downloadPdf),
         ],
       ),
       body: _loading
           ? const LoadingState()
           : _error != null
               ? ErrorState(
-                  message: _error is ApiException ? (_error as ApiException).message : 'Failed to load.',
+                  message: _error is ApiException ? (_error as ApiException).message : 'Couldn\'t load this. Try again.',
                   onRetry: _load,
                 )
               : AbsorbPointer(
@@ -167,17 +170,19 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
   }
 
   Widget _buildBody(BuildContext context, Invoice invoice, bool isAdmin) {
+    final tokens = context.ua;
+    final textTheme = Theme.of(context).textTheme;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(AppFormatters.currency(invoice.total), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+            Text(AppFormatters.currency(invoice.total), style: textTheme.headlineSmall),
             StatusBadge(status: invoice.status),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: tokens.spaceBase),
         SectionCard(
           title: 'Details',
           child: Column(
@@ -192,7 +197,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: tokens.spaceBase),
         SectionCard(
           title: 'Amounts',
           child: Column(
@@ -207,7 +212,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
           ),
         ),
         if (invoice.lineItems.isNotEmpty) ...[
-          const SizedBox(height: 16),
+          SizedBox(height: tokens.spaceBase),
           SectionCard(
             title: 'Line items',
             child: Column(
@@ -223,39 +228,37 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
           ),
         ],
         if (invoice.prorationNote != null && invoice.prorationNote!.isNotEmpty) ...[
-          const SizedBox(height: 16),
+          SizedBox(height: tokens.spaceBase),
           SectionCard(title: 'Proration note', child: Text(invoice.prorationNote!)),
         ],
         if (isAdmin) ...[
-          const SizedBox(height: 16),
+          SizedBox(height: tokens.spaceBase),
           SectionCard(
             title: 'Internal notes',
             trailing: TextButton(onPressed: _editNotes, child: const Text('Edit')),
             child: Text(invoice.notes?.isNotEmpty == true ? invoice.notes! : 'No notes.'),
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: tokens.spaceLg),
           if (!invoice.isPaid && !invoice.isVoid)
             Row(
               children: [
                 Expanded(
-                  child: AppOutlinedButton(label: 'Mark void', icon: Icons.block_outlined, onPressed: _markVoid),
+                  child: UAButton.ghost(label: 'Mark void', icon: LucideIcons.ban, onPressed: _markVoid),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: tokens.spaceMd),
                 Expanded(
-                  child: AppButton(
+                  child: UAButton.primary(
                     label: 'Mark paid',
-                    icon: Icons.check_circle_outline_rounded,
-                    color: const Color(0xFF2ECC71),
+                    icon: LucideIcons.circleCheck,
                     onPressed: _markPaid,
                   ),
                 ),
               ],
             ),
-          const SizedBox(height: 12),
-          AppButton(
+          SizedBox(height: tokens.spaceMd),
+          UAButton.secondary(
             label: 'Delete invoice',
-            icon: Icons.delete_outline_rounded,
-            color: Theme.of(context).colorScheme.error,
+            icon: LucideIcons.trash2,
             onPressed: _delete,
           ),
         ],

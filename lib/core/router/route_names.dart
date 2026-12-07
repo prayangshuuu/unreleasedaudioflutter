@@ -70,4 +70,5 @@ class Routes {
 
   // Profile
   static const profile = '/profile';
+  static const brandGallery = '/brand-gallery';
 }

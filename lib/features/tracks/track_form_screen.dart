@@ -2,8 +2,11 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import '../releases/catalog_lookup.dart';
 import 'track_models.dart';
@@ -145,7 +148,7 @@ class _TrackFormState extends ConsumerState<_TrackForm> {
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (widget.trackId == null && _audioPath == null) {
-      showAppSnackBar(context, 'Please select an audio file (WAV or MP3).', isError: true);
+      showAppSnackBar(context, 'Pick an audio file (WAV or MP3).', isError: true);
       return;
     }
     if (_trackArtists.isEmpty || !_trackArtists.any((a) => a.role == 'primary')) {
@@ -208,49 +211,50 @@ class _TrackFormState extends ConsumerState<_TrackForm> {
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.trackId != null;
+    final tokens = context.ua;
 
     return AbsorbPointer(
       absorbing: _busy,
       child: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
           children: [
             TextFormField(
               controller: _titleController,
               decoration: const InputDecoration(labelText: 'Title'),
               validator: (v) => (v == null || v.trim().isEmpty) ? 'Title is required' : null,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             TextFormField(
               controller: _mixVersionController,
               decoration: const InputDecoration(labelText: 'Mix version (optional)'),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             TextFormField(
               controller: _copyrightHolderController,
               decoration: const InputDecoration(labelText: 'Copyright holder (℗ line)'),
               validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             TextFormField(
               controller: _copyrightYearController,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(labelText: 'Copyright year'),
               validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             TextFormField(
               controller: _isrcController,
               decoration: const InputDecoration(labelText: 'ISRC (optional, 12 chars)'),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             TextFormField(
               controller: _lyricsController,
               maxLines: 4,
               decoration: const InputDecoration(labelText: 'Lyrics (optional)'),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: tokens.spaceSm),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Explicit content'),
@@ -264,20 +268,20 @@ class _TrackFormState extends ConsumerState<_TrackForm> {
                 value: _hasLicense,
                 onChanged: (v) => setState(() => _hasLicense = v),
               ),
-            const Divider(height: 24),
+            Divider(height: tokens.spaceLg),
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(isEdit ? 'Replace audio (optional)' : 'Audio file'),
               subtitle: Text(_audioPath?.split('/').last ?? 'None selected'),
-              trailing: const Icon(Icons.upload_file_outlined),
+              trailing: const Icon(LucideIcons.upload, size: UAIconSize.md),
               onTap: _pickAudio,
             ),
-            const Divider(height: 24),
+            Divider(height: tokens.spaceLg),
             Text('Artists', style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 4),
+            SizedBox(height: tokens.spaceXs),
             Text(
               'At least one artist with the "primary" role is required.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.outline),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
             ),
             ..._trackArtists.asMap().entries.map((entry) {
               final i = entry.key;
@@ -291,17 +295,21 @@ class _TrackFormState extends ConsumerState<_TrackForm> {
                     items: trackArtistRoles.map((r) => DropdownMenuItem(value: r, child: Text(r))).toList(),
                     onChanged: (v) => setState(() => row.role = v ?? row.role),
                   ),
-                  trailing: IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _trackArtists.removeAt(i))),
+                  trailing: IconButton(
+                    tooltip: 'Remove artist',
+                    icon: const Icon(LucideIcons.x, size: UAIconSize.md),
+                    onPressed: () => setState(() => _trackArtists.removeAt(i)),
+                  ),
                 ),
               );
             }),
-            AppOutlinedButton(label: 'Add artist', icon: Icons.person_add_alt_1_outlined, onPressed: _pickArtist),
-            const Divider(height: 24),
+            UAButton.ghost(label: 'Add artist', icon: LucideIcons.userPlus, onPressed: _pickArtist),
+            Divider(height: tokens.spaceLg),
             Text('Credits', style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 4),
+            SizedBox(height: tokens.spaceXs),
             Text(
               'At least one credit (e.g. a composer) is required.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.outline),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
             ),
             ..._credits.asMap().entries.map((entry) {
               final i = entry.key;
@@ -314,13 +322,17 @@ class _TrackFormState extends ConsumerState<_TrackForm> {
                     decoration: const InputDecoration(labelText: 'Contributor name'),
                     onChanged: (v) => row.contributorName = v,
                   ),
-                  trailing: IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _credits.removeAt(i))),
+                  trailing: IconButton(
+                    tooltip: 'Remove credit',
+                    icon: const Icon(LucideIcons.x, size: UAIconSize.md),
+                    onPressed: () => setState(() => _credits.removeAt(i)),
+                  ),
                 ),
               );
             }),
-            AppOutlinedButton(label: 'Add credit', icon: Icons.add_box_outlined, onPressed: _pickCreditRole),
-            const SizedBox(height: 24),
-            AppButton(label: isEdit ? 'Save track' : 'Add track', isLoading: _busy, onPressed: _submit),
+            UAButton.ghost(label: 'Add credit', icon: LucideIcons.plus, onPressed: _pickCreditRole),
+            SizedBox(height: tokens.spaceLg),
+            UAButton.primary(label: isEdit ? 'Save track' : 'Add track', isLoading: _busy, onPressed: _submit),
           ],
         ),
       ),

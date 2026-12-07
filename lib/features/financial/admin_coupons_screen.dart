@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import 'models/coupon.dart';
@@ -37,7 +40,7 @@ class _AdminCouponsScreenState extends ConsumerState<AdminCouponsScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(controller: codeController, decoration: const InputDecoration(labelText: 'Code')),
-                const SizedBox(height: 12),
+                SizedBox(height: context.ua.spaceMd),
                 DropdownButtonFormField<String>(
                   initialValue: type,
                   decoration: const InputDecoration(labelText: 'Type'),
@@ -47,26 +50,26 @@ class _AdminCouponsScreenState extends ConsumerState<AdminCouponsScreen> {
                   ],
                   onChanged: (v) => setDialogState(() => type = v ?? type),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: context.ua.spaceMd),
                 TextField(
                   controller: valueController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   decoration: const InputDecoration(labelText: 'Value'),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: context.ua.spaceMd),
                 TextField(controller: currencyController, decoration: const InputDecoration(labelText: 'Currency (optional)')),
-                const SizedBox(height: 12),
+                SizedBox(height: context.ua.spaceMd),
                 TextField(
                   controller: maxUsesController,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(labelText: 'Max uses (optional)'),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: context.ua.spaceMd),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Expires at'),
                   subtitle: Text(expiresAt != null ? AppFormatters.date(expiresAt!.toIso8601String()) : 'No expiry'),
-                  trailing: const Icon(Icons.calendar_today_outlined),
+                  trailing: const Icon(LucideIcons.calendar, size: UAIconSize.md),
                   onTap: () async {
                     final picked = await showDatePicker(
                       context: context,
@@ -88,7 +91,7 @@ class _AdminCouponsScreenState extends ConsumerState<AdminCouponsScreen> {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Save')),
+            UAButton.primary(label: 'Save', expand: false, onPressed: () => Navigator.pop(context, true)),
           ],
         ),
       ),
@@ -151,21 +154,22 @@ class _AdminCouponsScreenState extends ConsumerState<AdminCouponsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Coupons')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(LucideIcons.plus, size: UAIconSize.md),
         label: const Text('New coupon'),
       ),
       body: PaginatedListView<Coupon>(
         key: _listKey,
         fetchPage: (page) => ref.read(couponRepositoryProvider).list(page: page),
-        emptyIcon: Icons.local_offer_outlined,
-        emptyTitle: 'No coupons yet',
+        emptyIcon: LucideIcons.tag,
+        emptyTitle: 'No coupons yet.',
         itemBuilder: (context, coupon) => Card(
           child: ListTile(
-            title: Text(coupon.code, style: const TextStyle(fontWeight: FontWeight.w700)),
+            title: Text(coupon.code, style: textTheme.titleSmall),
             subtitle: Text('${coupon.valueLabel} · used ${coupon.timesUsed}${coupon.maxUses != null ? '/${coupon.maxUses}' : ''}'),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,

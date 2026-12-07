@@ -1,7 +1,9 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/ua_spacing.dart';
+import '../../../core/theme/ua_tokens.dart';
 import '../../../core/utils/formatters.dart';
 import '../models/royalty_entry.dart';
 
@@ -23,12 +25,14 @@ class _RoyaltyAnalyticsChartState extends State<RoyaltyAnalyticsChart> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.ua;
+    final isDark = theme.brightness == Brightness.dark;
     final analytics = widget.analytics;
     final values = _showEarnings
         ? analytics.earningsData.map((e) => e).toList()
         : analytics.streamData.map((e) => e.toDouble()).toList();
     final maxValue = values.isEmpty ? 0.0 : values.reduce((a, b) => a > b ? a : b);
-    final barColor = _showEarnings ? AppColors.primary : AppColors.info;
+    final barColor = _showEarnings ? tokens.coral : (isDark ? tokens.floral : tokens.jet);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,8 +40,12 @@ class _RoyaltyAnalyticsChartState extends State<RoyaltyAnalyticsChart> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('${analytics.selectedYear} monthly ${_showEarnings ? 'earnings' : 'streams'}',
-                style: theme.textTheme.titleSmall),
+            Expanded(
+              child: Text(
+                '${analytics.selectedYear} monthly ${_showEarnings ? 'earnings' : 'streams'}',
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
             SegmentedButton<bool>(
               segments: const [
                 ButtonSegment(value: true, label: Text('Earnings')),
@@ -50,13 +58,15 @@ class _RoyaltyAnalyticsChartState extends State<RoyaltyAnalyticsChart> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: tokens.spaceBase),
         SizedBox(
           height: 200,
           child: maxValue <= 0
               ? Center(
-                  child: Text('No data for ${analytics.selectedYear} yet.',
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
+                  child: Text(
+                    'No data for ${analytics.selectedYear} yet.',
+                    style: theme.textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
+                  ),
                 )
               : BarChart(
                   BarChartData(
@@ -67,7 +77,7 @@ class _RoyaltyAnalyticsChartState extends State<RoyaltyAnalyticsChart> {
                       drawVerticalLine: false,
                       horizontalInterval: (maxValue * 1.2) / 4,
                       getDrawingHorizontalLine: (value) => FlLine(
-                        color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4),
+                        color: tokens.hairline,
                         strokeWidth: 1,
                       ),
                     ),
@@ -84,10 +94,10 @@ class _RoyaltyAnalyticsChartState extends State<RoyaltyAnalyticsChart> {
                             final index = value.toInt();
                             if (index < 0 || index >= kRoyaltyMonthLabels.length) return const SizedBox.shrink();
                             return Padding(
-                              padding: const EdgeInsets.only(top: 6),
+                              padding: EdgeInsets.only(top: tokens.spaceXs),
                               child: Text(
                                 kRoyaltyMonthLabels[index],
-                                style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline),
+                                style: theme.textTheme.labelSmall?.copyWith(color: tokens.mutedInk),
                               ),
                             );
                           },
@@ -103,7 +113,9 @@ class _RoyaltyAnalyticsChartState extends State<RoyaltyAnalyticsChart> {
                               : AppFormatters.number(rod.toY);
                           return BarTooltipItem(
                             label,
-                            TextStyle(color: theme.colorScheme.onInverseSurface, fontWeight: FontWeight.w700),
+                            theme.textTheme.labelMedium!.copyWith(
+                              color: theme.colorScheme.onInverseSurface,
+                            ),
                           );
                         },
                       ),
@@ -117,7 +129,7 @@ class _RoyaltyAnalyticsChartState extends State<RoyaltyAnalyticsChart> {
                               toY: values[i],
                               color: barColor,
                               width: 14,
-                              borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                              borderRadius: const BorderRadius.vertical(top: Radius.circular(UARadius.xs)),
                             ),
                           ],
                         ),
@@ -125,16 +137,16 @@ class _RoyaltyAnalyticsChartState extends State<RoyaltyAnalyticsChart> {
                   ),
                 ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: tokens.spaceSm),
         Row(
           children: [
-            Icon(Icons.circle, size: 8, color: barColor),
-            const SizedBox(width: 6),
+            Icon(LucideIcons.circleDot, size: UAIconSize.sm, color: barColor),
+            SizedBox(width: tokens.spaceXs),
             Text(
               _showEarnings
                   ? 'Total: ${AppFormatters.currency(analytics.totalEarnings)}'
                   : 'Total: ${AppFormatters.number(analytics.totalStreams)} streams',
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+              style: theme.textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
             ),
           ],
         ),

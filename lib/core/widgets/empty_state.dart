@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../theme/ua_spacing.dart';
+import '../theme/ua_tokens.dart';
 
 class EmptyState extends StatelessWidget {
   final IconData icon;
@@ -8,7 +12,7 @@ class EmptyState extends StatelessWidget {
 
   const EmptyState({
     super.key,
-    this.icon = Icons.inbox_outlined,
+    this.icon = LucideIcons.inbox,
     required this.title,
     this.subtitle,
     this.action,
@@ -16,29 +20,37 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final tokens = context.ua;
+    final textTheme = Theme.of(context).textTheme;
+
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(tokens.spaceLg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHighest, shape: BoxShape.circle),
-              child: Icon(icon, size: 40, color: theme.colorScheme.onSurfaceVariant),
+              padding: EdgeInsets.all(tokens.spaceBase),
+              decoration: BoxDecoration(
+                color: tokens.coral20,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: UAIconSize.lg, color: tokens.jet),
             ),
-            const SizedBox(height: 16),
-            Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
+            SizedBox(height: tokens.spaceBase),
+            Text(title, style: textTheme.titleMedium, textAlign: TextAlign.center),
             if (subtitle != null) ...[
-              const SizedBox(height: 6),
+              SizedBox(height: tokens.spaceSm),
               Text(
                 subtitle!,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+                style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
                 textAlign: TextAlign.center,
               ),
             ],
-            if (action != null) ...[const SizedBox(height: 20), action!],
+            if (action != null) ...[
+              SizedBox(height: tokens.spaceLg),
+              action!,
+            ],
           ],
         ),
       ),

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'smart_link_models.dart';
 import 'smart_link_repository.dart';
@@ -129,25 +132,26 @@ class _SmartLinkFormScreenState extends ConsumerState<SmartLinkFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return Scaffold(
-      appBar: AppBar(title: Text(_isEditing ? 'Edit Smart Link' : 'New Smart Link')),
+      appBar: AppBar(title: Text(_isEditing ? 'Edit smart link' : 'New smart link')),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
           children: [
             TextFormField(
               controller: _titleController,
               decoration: const InputDecoration(labelText: 'Title'),
               validator: (v) => (v == null || v.trim().isEmpty) ? 'Title is required.' : null,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: tokens.spaceBase),
             TextFormField(
               controller: _slugController,
               decoration: const InputDecoration(labelText: 'Slug', helperText: 'Used in the public URL /s/{slug}'),
               validator: (v) => (v == null || v.trim().isEmpty) ? 'Slug is required.' : null,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: tokens.spaceBase),
             DropdownButtonFormField<String>(
               initialValue: _status,
               decoration: const InputDecoration(labelText: 'Status'),
@@ -157,51 +161,51 @@ class _SmartLinkFormScreenState extends ConsumerState<SmartLinkFormScreen> {
               ],
               onChanged: (v) => setState(() => _status = v ?? _status),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: tokens.spaceBase),
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Release date'),
               subtitle: Text(_releaseDate != null
                   ? '${_releaseDate!.year}-${_releaseDate!.month.toString().padLeft(2, '0')}-${_releaseDate!.day.toString().padLeft(2, '0')}'
                   : 'Not set'),
-              trailing: const Icon(Icons.calendar_today_outlined),
+              trailing: const Icon(LucideIcons.calendar, size: UAIconSize.md),
               onTap: _pickReleaseDate,
             ),
             if (!_isEditing) ...[
-              const SizedBox(height: 16),
+              SizedBox(height: tokens.spaceBase),
               TextFormField(
                 controller: _releaseIdController,
                 decoration: const InputDecoration(
                   labelText: 'Release ID',
-                  helperText: 'Internal numeric release ID (not the public release code).',
+                  helperText: 'Numeric release ID.',
                 ),
                 keyboardType: TextInputType.number,
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Release ID is required.' : null,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: tokens.spaceBase),
               TextFormField(
                 controller: _artistIdController,
                 decoration: const InputDecoration(labelText: 'Artist ID (optional)'),
                 keyboardType: TextInputType.number,
               ),
             ],
-            const SizedBox(height: 24),
+            SizedBox(height: tokens.spaceLg),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text('Platform links', style: Theme.of(context).textTheme.titleMedium),
                 TextButton.icon(
                   onPressed: () => setState(() => _platforms.add(SmartLinkPlatformInput())),
-                  icon: const Icon(Icons.add_rounded),
+                  icon: const Icon(LucideIcons.plus, size: UAIconSize.sm),
                   label: const Text('Add'),
                 ),
               ],
             ),
             for (int i = 0; i < _platforms.length; i++)
-              Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
+              Padding(
+                padding: EdgeInsets.only(bottom: tokens.spaceSm),
+                child: UACard(
+                  padding: EdgeInsets.all(tokens.spaceMd),
                   child: Row(
                     children: [
                       Expanded(
@@ -212,7 +216,7 @@ class _SmartLinkFormScreenState extends ConsumerState<SmartLinkFormScreen> {
                               decoration: const InputDecoration(labelText: 'Platform name'),
                               onChanged: (v) => _platforms[i].name = v,
                             ),
-                            const SizedBox(height: 8),
+                            SizedBox(height: tokens.spaceSm),
                             TextFormField(
                               initialValue: _platforms[i].url,
                               decoration: const InputDecoration(labelText: 'URL'),
@@ -223,7 +227,8 @@ class _SmartLinkFormScreenState extends ConsumerState<SmartLinkFormScreen> {
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.remove_circle_outline_rounded),
+                        tooltip: 'Remove platform',
+                        icon: const Icon(LucideIcons.circleMinus, size: UAIconSize.md),
                         onPressed: _platforms.length > 1
                             ? () => setState(() => _platforms.removeAt(i))
                             : null,
@@ -232,9 +237,9 @@ class _SmartLinkFormScreenState extends ConsumerState<SmartLinkFormScreen> {
                   ),
                 ),
               ),
-            const SizedBox(height: 16),
-            AppButton(
-              label: _isEditing ? 'Save Changes' : 'Create Smart Link',
+            SizedBox(height: tokens.spaceBase),
+            UAButton.primary(
+              label: _isEditing ? 'Save changes' : 'Create smart link',
               isLoading: _submitting,
               onPressed: _submit,
             ),

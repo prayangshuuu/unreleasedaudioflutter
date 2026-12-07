@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import 'webhook_form_screen.dart';
@@ -82,13 +84,14 @@ class _WebhookDetailScreenState extends ConsumerState<WebhookDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final webhookAsync = ref.watch(webhookDetailProvider(widget.webhookId));
+    final tokens = context.ua;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Webhook'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(LucideIcons.pencil),
             onPressed: () async {
               final webhook = webhookAsync.valueOrNull;
               if (webhook == null) return;
@@ -104,7 +107,7 @@ class _WebhookDetailScreenState extends ConsumerState<WebhookDetailScreen> {
           value: webhookAsync,
           onRetry: () => ref.invalidate(webhookDetailProvider(widget.webhookId)),
           data: (webhook) => ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
             children: [
               SectionCard(
                 title: 'Subscription',
@@ -124,34 +127,35 @@ class _WebhookDetailScreenState extends ConsumerState<WebhookDetailScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: tokens.spaceBase),
               SectionCard(
                 title: 'Subscribed events',
                 child: Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: webhook.events.map((e) => Chip(label: Text(e))).toList(),
+                  spacing: tokens.spaceSm,
+                  runSpacing: tokens.spaceSm,
+                  children: webhook.events.map((e) => UATag(text: e)).toList(),
                 ),
               ),
-              const SizedBox(height: 16),
-              ListTile(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
-                leading: const Icon(Icons.list_alt_rounded),
-                title: const Text('Delivery logs'),
-                trailing: const Icon(Icons.chevron_right_rounded),
+              SizedBox(height: tokens.spaceBase),
+              UACard(
                 onTap: () => context.push('/webhooks/${webhook.id}/logs'),
+                child: const ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(LucideIcons.listChecks),
+                  title: Text('Delivery logs'),
+                  trailing: Icon(LucideIcons.chevronRight),
+                ),
               ),
-              const SizedBox(height: 24),
-              AppOutlinedButton(
+              SizedBox(height: tokens.spaceLg),
+              UAButton.ghost(
                 label: 'Regenerate secret',
-                icon: Icons.vpn_key_outlined,
+                icon: LucideIcons.keyRound,
                 onPressed: () => _regenerateSecret(webhook),
               ),
-              const SizedBox(height: 12),
-              AppButton(
+              SizedBox(height: tokens.spaceMd),
+              UAButton.secondary(
                 label: 'Delete webhook',
-                icon: Icons.delete_outline_rounded,
-                color: Theme.of(context).colorScheme.error,
+                icon: LucideIcons.trash2,
                 onPressed: () => _delete(webhook),
               ),
             ],

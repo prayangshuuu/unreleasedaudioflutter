@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/router/route_names.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import 'audit_log_models.dart';
@@ -58,12 +61,14 @@ class _AuditLogListScreenState extends ConsumerState<AuditLogListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Audit logs')),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            padding: EdgeInsets.only(left: tokens.screenHorizontal, top: tokens.spaceMd, right: tokens.screenHorizontal),
             child: Column(
               children: [
                 TextField(
@@ -71,29 +76,29 @@ class _AuditLogListScreenState extends ConsumerState<AuditLogListScreen> {
                   decoration: InputDecoration(
                     labelText: 'Filter by action',
                     isDense: true,
-                    prefixIcon: const Icon(Icons.filter_alt_outlined),
+                    prefixIcon: const Icon(LucideIcons.filter),
                     suffixIcon: IconButton(
-                      icon: const Icon(Icons.close_rounded),
+                      icon: const Icon(LucideIcons.x),
                       onPressed: _clearFilters,
                     ),
                   ),
                   onSubmitted: (_) => _listKey.currentState?.refresh(),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: tokens.spaceSm),
                 Row(
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () => _pickDate(isFrom: true),
-                        icon: const Icon(Icons.date_range_outlined, size: 18),
+                        icon: const Icon(LucideIcons.calendar, size: UAIconSize.sm),
                         label: Text(_dateFrom == null ? 'From' : AppFormatters.date(_dateFrom!.toIso8601String())),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: tokens.spaceSm),
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () => _pickDate(isFrom: false),
-                        icon: const Icon(Icons.date_range_outlined, size: 18),
+                        icon: const Icon(LucideIcons.calendar, size: UAIconSize.sm),
                         label: Text(_dateTo == null ? 'To' : AppFormatters.date(_dateTo!.toIso8601String())),
                       ),
                     ),
@@ -111,11 +116,17 @@ class _AuditLogListScreenState extends ConsumerState<AuditLogListScreen> {
                     dateFrom: _isoDate(_dateFrom),
                     dateTo: _isoDate(_dateTo),
                   ),
-              emptyIcon: Icons.receipt_long_outlined,
+              emptyIcon: LucideIcons.receiptText,
               emptyTitle: 'No audit log entries',
-              itemBuilder: (context, log) => Card(
+              itemBuilder: (context, log) => UACard(
+                onTap: () => context.push('${Routes.adminAuditLogs}/${log.id}'),
                 child: ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.history_rounded, size: 18)),
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(
+                    backgroundColor: tokens.chipFill,
+                    foregroundColor: tokens.chipText,
+                    child: const Icon(LucideIcons.history, size: UAIconSize.sm),
+                  ),
                   title: Text(log.action, maxLines: 1, overflow: TextOverflow.ellipsis),
                   subtitle: Text(
                     [
@@ -123,8 +134,7 @@ class _AuditLogListScreenState extends ConsumerState<AuditLogListScreen> {
                       AppFormatters.dateTime(log.createdAt?.toIso8601String()),
                     ].join(' · '),
                   ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => context.push('${Routes.adminAuditLogs}/${log.id}'),
+                  trailing: const Icon(LucideIcons.chevronRight),
                 ),
               ),
             ),

@@ -1,17 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/auth/auth_provider.dart';
 import 'core/auth/auth_state.dart';
 import 'core/router/app_router.dart';
-import 'core/theme/app_theme.dart';
+import 'core/theme/theme_provider.dart';
+import 'core/theme/ua_theme.dart';
+import 'core/theme/ua_tokens.dart';
+import 'core/widgets/widgets.dart';
 
-import 'package:flutter/rendering.dart';
-
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SemanticsBinding.instance.ensureSemantics();
-  runApp(const ProviderScope(child: UnreleasedAudioApp()));
+  LucideIcons.forceCompileTimeTreeShaking();
+
+  final prefs = await SharedPreferences.getInstance();
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+      ],
+      child: const UnreleasedAudioApp(),
+    ),
+  );
 }
 
 class UnreleasedAudioApp extends ConsumerWidget {
@@ -19,23 +34,16 @@ class UnreleasedAudioApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Session restoration (reading the stored token, validating it against
-    // /auth/me) is async. The router — and everything inside it, including
-    // the bottom-nav shell, which builds all four tabs eagerly — must not
-    // exist yet while that's in flight: screens throughout the app assume
-    // `authProviderUserOrThrow` is safe to read unconditionally once they're
-    // on screen. Gating construction of the router itself on auth status
-    // having left `initial` guarantees that's always true, rather than
-    // relying on redirect timing alone.
     final authStatus = ref.watch(authProvider.select((s) => s.status));
+    final themeMode = ref.watch(themeModeProvider);
 
     if (authStatus == AuthStatus.initial) {
       return MaterialApp(
-        title: 'UnreleasedAudio',
+        title: 'Unreleased Audio',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: ThemeMode.system,
+        theme: UATheme.light,
+        darkTheme: UATheme.dark,
+        themeMode: themeMode,
         home: const _BootLoadingScreen(),
       );
     }
@@ -43,11 +51,11 @@ class UnreleasedAudioApp extends ConsumerWidget {
     final router = ref.watch(goRouterProvider);
 
     return MaterialApp.router(
-      title: 'UnreleasedAudio',
+      title: 'Unreleased Audio',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
+      theme: UATheme.light,
+      darkTheme: UATheme.dark,
+      themeMode: themeMode,
       routerConfig: router,
     );
   }
@@ -58,27 +66,52 @@ class _BootLoadingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = context.ua;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+
     return Scaffold(
-      body: Center(
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: 1),
-          duration: const Duration(milliseconds: 400),
-          curve: Curves.easeOut,
-          builder: (context, value, child) => Opacity(opacity: value, child: child),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Image.asset(
-                isDark ? 'assets/images/logo_dark.png' : 'assets/images/logo_white.png',
-                height: 48,
-                fit: BoxFit.contain,
+      backgroundColor: tokens.coral,
+      body: Stack(
+        alignment: Alignment.center,
+        children: [
+          // Soft tint-to-coral gradient allowed behind the logo on splash/boot only.
+          Container(
+            width: 320,
+            height: 320,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  tokens.coral20.withValues(alpha: 0.45),
+                  tokens.coral.withValues(alpha: 0.0),
+                ],
               ),
-              const SizedBox(height: 24),
-              const CircularProgressIndicator(),
-            ],
+            ),
           ),
-        ),
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: reduceMotion ? 1 : 0, end: 1),
+            duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 350),
+            curve: Curves.easeOut,
+            builder: (context, value, child) => Opacity(opacity: value, child: child),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const UALogo(
+                  variant: UALogoVariant.lockup,
+                  color: UALogoColor.floral,
+                  width: 140,
+                ),
+                SizedBox(height: tokens.spaceLg),
+                UASignalBars(
+                  barCount: 5,
+                  width: 32,
+                  height: 20,
+                  color: tokens.floral,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

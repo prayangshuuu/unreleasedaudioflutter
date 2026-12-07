@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/auth/auth_provider.dart';
@@ -42,11 +43,12 @@ class _LanguagesScreenState extends ConsumerState<LanguagesScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(
+          UAButton.primary(
+            label: 'Save',
+            expand: false,
             onPressed: () {
               if (formKey.currentState?.validate() ?? false) Navigator.pop(context, true);
             },
-            child: const Text('Save'),
           ),
         ],
       ),
@@ -92,15 +94,16 @@ class _LanguagesScreenState extends ConsumerState<LanguagesScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Languages')),
       floatingActionButton: isAdmin
-          ? FloatingActionButton(onPressed: () => _showForm(), child: const Icon(Icons.add))
+          ? FloatingActionButton(onPressed: () => _showForm(), child: const Icon(LucideIcons.plus))
           : null,
       body: PaginatedListView<LanguageModel>(
         key: _listKey,
         fetchPage: _fetchPage,
-        emptyIcon: Icons.language_outlined,
+        emptyIcon: LucideIcons.languages,
         emptyTitle: 'No languages yet',
-        itemBuilder: (context, language) => Card(
+        itemBuilder: (context, language) => UACard(
           child: ListTile(
+            contentPadding: EdgeInsets.zero,
             title: Text(language.name),
             subtitle: Text('${language.releasesCount ?? 0} releases'),
             trailing: isAdmin
@@ -108,11 +111,11 @@ class _LanguagesScreenState extends ConsumerState<LanguagesScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.edit_outlined),
+                        icon: const Icon(LucideIcons.pencil),
                         onPressed: () => _showForm(language: language),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.delete_outline),
+                        icon: const Icon(LucideIcons.trash2),
                         onPressed: () => _delete(language),
                       ),
                     ],

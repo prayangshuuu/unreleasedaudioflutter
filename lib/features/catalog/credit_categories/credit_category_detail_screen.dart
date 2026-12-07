@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/auth/auth_provider.dart';
+import '../../../core/theme/ua_tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import '../shared/parent_child_dialog.dart';
 import 'credit_category_model.dart';
@@ -71,21 +73,22 @@ class CreditCategoryDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isAdmin = ref.watch(authProviderUserOrThrow).isAdmin;
     final categoryAsync = ref.watch(_creditCategoryDetailProvider(creditCategoryId));
+    final tokens = context.ua;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Credit Category'),
+        title: const Text('Credit category'),
         actions: [
           if (isAdmin)
             categoryAsync.maybeWhen(
               data: (category) => Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.edit_outlined),
+                    icon: const Icon(LucideIcons.pencil),
                     onPressed: () => _edit(context, ref, category),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.delete_outline),
+                    icon: const Icon(LucideIcons.trash2),
                     onPressed: () => _delete(context, ref, category),
                   ),
                 ],
@@ -98,7 +101,7 @@ class CreditCategoryDetailScreen extends ConsumerWidget {
         value: categoryAsync,
         onRetry: () => ref.invalidate(_creditCategoryDetailProvider(creditCategoryId)),
         data: (category) => ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
           children: [
             SectionCard(
               title: category.name,
@@ -110,14 +113,21 @@ class CreditCategoryDetailScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: tokens.spaceBase),
             Text('Roles', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
+            SizedBox(height: tokens.spaceSm),
             if (category.roles.isEmpty)
-              const EmptyState(icon: Icons.list_alt_outlined, title: 'No roles yet')
+              const EmptyState(icon: LucideIcons.listChecks, title: 'No roles yet')
             else
-              ...category.roles.map((r) => Card(
-                    child: ListTile(title: Text(r.name), subtitle: Text(r.slug)),
+              ...category.roles.map((r) => Padding(
+                    padding: EdgeInsets.only(bottom: tokens.spaceSm),
+                    child: UACard(
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(r.name),
+                        subtitle: Text(r.slug),
+                      ),
+                    ),
                   )),
           ],
         ),

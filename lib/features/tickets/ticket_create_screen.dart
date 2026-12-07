@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'ticket_models.dart';
 import 'ticket_repository.dart';
@@ -50,29 +51,30 @@ class _TicketCreateScreenState extends ConsumerState<TicketCreateScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return Scaffold(
-      appBar: AppBar(title: const Text('New Ticket')),
+      appBar: AppBar(title: const Text('New ticket')),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
           children: [
             TextFormField(
               controller: _subjectController,
               decoration: const InputDecoration(labelText: 'Subject'),
               validator: (v) => (v == null || v.trim().isEmpty) ? 'Subject is required.' : null,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: tokens.spaceBase),
             DropdownButtonFormField<String>(
               initialValue: _category,
-              decoration: const InputDecoration(labelText: 'Category / Department'),
+              decoration: const InputDecoration(labelText: 'Category / department'),
               items: [
                 for (final entry in kTicketCategories.entries)
                   DropdownMenuItem(value: entry.key, child: Text(entry.value)),
               ],
               onChanged: (v) => setState(() => _category = v ?? _category),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: tokens.spaceBase),
             DropdownButtonFormField<String>(
               initialValue: _priority,
               decoration: const InputDecoration(labelText: 'Priority'),
@@ -82,15 +84,15 @@ class _TicketCreateScreenState extends ConsumerState<TicketCreateScreen> {
               ],
               onChanged: (v) => setState(() => _priority = v ?? _priority),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: tokens.spaceBase),
             TextFormField(
               controller: _messageController,
               decoration: const InputDecoration(labelText: 'Describe your issue', alignLabelWithHint: true),
               maxLines: 6,
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Please describe your issue.' : null,
+              validator: (v) => (v == null || v.trim().isEmpty) ? 'Describe your issue.' : null,
             ),
-            const SizedBox(height: 24),
-            AppButton(label: 'Submit Ticket', isLoading: _submitting, onPressed: _submit),
+            SizedBox(height: tokens.spaceLg),
+            UAButton.primary(label: 'Send ticket', isLoading: _submitting, onPressed: _submit),
           ],
         ),
       ),

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import 'label_invitation_repository.dart';
@@ -42,14 +45,14 @@ class _LabelInvitationsScreenState extends ConsumerState<LabelInvitationsScreen>
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(labelText: 'Email'),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: context.ua.spaceMd),
                 DropdownButtonFormField<String>(
                   initialValue: role,
                   decoration: const InputDecoration(labelText: 'Role'),
                   items: kLabelRoles.map((r) => DropdownMenuItem(value: r, child: Text(r))).toList(),
                   onChanged: (v) => setDialogState(() => role = v ?? role),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: context.ua.spaceSm),
                 Text('Permissions', style: Theme.of(context).textTheme.labelLarge),
                 ...kLabelPermissionKeys.map((k) => CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
@@ -63,7 +66,7 @@ class _LabelInvitationsScreenState extends ConsumerState<LabelInvitationsScreen>
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Send invite')),
+            UAButton.primary(label: 'Send invite', expand: false, onPressed: () => Navigator.pop(context, true)),
           ],
         ),
       ),
@@ -131,11 +134,11 @@ class _LabelInvitationsScreenState extends ConsumerState<LabelInvitationsScreen>
         child: PaginatedListView<LabelInvitation>(
           key: _listKey,
           fetchPage: (page) => ref.read(labelInvitationRepositoryProvider).list(widget.labelId, page: page),
-          emptyIcon: Icons.mail_outline_rounded,
-          emptyTitle: 'No invitations yet',
+          emptyIcon: LucideIcons.mail,
+          emptyTitle: 'No invitations yet.',
           itemBuilder: (context, invitation) => Card(
             child: ListTile(
-              leading: const Icon(Icons.mail_outline_rounded),
+              leading: const Icon(LucideIcons.mail, size: UAIconSize.md),
               title: Text(invitation.email, maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text(
                 'Role: ${invitation.role} · Expires ${AppFormatters.date(invitation.expiresAt?.toIso8601String())}',
@@ -159,7 +162,7 @@ class _LabelInvitationsScreenState extends ConsumerState<LabelInvitationsScreen>
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _invite,
-        icon: const Icon(Icons.person_add_alt_1_rounded),
+        icon: const Icon(LucideIcons.userPlus, size: UAIconSize.md),
         label: const Text('Invite'),
       ),
     );

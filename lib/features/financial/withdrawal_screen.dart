@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import 'models/payout_method.dart';
@@ -31,8 +34,9 @@ class _WithdrawalScreenState extends ConsumerState<WithdrawalScreen> {
         onRetry: () => ref.invalidate(financialBalanceProvider),
         data: (balance) {
           final showAddMethod = _addingMethod || balance.payoutMethods.isEmpty;
+          final tokens = context.ua;
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
             child: showAddMethod
                 ? _AddPayoutMethodForm(
                     canCancel: balance.payoutMethods.isNotEmpty,
@@ -115,6 +119,7 @@ class _WithdrawFormState extends ConsumerState<_WithdrawForm> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -122,16 +127,16 @@ class _WithdrawFormState extends ConsumerState<_WithdrawForm> {
           title: 'Withdrawable balance',
           child: Text(
             AppFormatters.currency(widget.withdrawableBalance),
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+            style: Theme.of(context).textTheme.headlineSmall,
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: tokens.spaceBase),
         TextField(
           controller: _amountController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: const InputDecoration(labelText: 'Amount', prefixText: r'$ '),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: tokens.spaceBase),
         DropdownButtonFormField<int>(
           initialValue: _selectedMethodId,
           decoration: const InputDecoration(labelText: 'Payout method'),
@@ -140,14 +145,14 @@ class _WithdrawFormState extends ConsumerState<_WithdrawForm> {
           ],
           onChanged: (v) => setState(() => _selectedMethodId = v),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: tokens.spaceSm),
         TextButton.icon(
           onPressed: widget.onAddMethod,
-          icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+          icon: const Icon(LucideIcons.plus, size: UAIconSize.sm),
           label: const Text('Add a new payout method'),
         ),
-        const SizedBox(height: 16),
-        AppButton(label: 'Submit withdrawal request', onPressed: _submit, isLoading: _busy),
+        SizedBox(height: tokens.spaceBase),
+        UAButton.primary(label: 'Request payout', onPressed: _submit, isLoading: _busy),
       ],
     );
   }
@@ -231,11 +236,12 @@ class _AddPayoutMethodFormState extends ConsumerState<_AddPayoutMethodForm> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Add a payout method', style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 12),
+        SizedBox(height: tokens.spaceMd),
         SegmentedButton<String>(
           segments: const [
             ButtonSegment(value: 'banking', label: Text('Bank')),
@@ -245,26 +251,26 @@ class _AddPayoutMethodFormState extends ConsumerState<_AddPayoutMethodForm> {
           selected: {_methodType},
           onSelectionChanged: (s) => setState(() => _methodType = s.first),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: tokens.spaceBase),
         TextField(
           controller: _holderController,
           decoration: const InputDecoration(labelText: 'Account holder name'),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: tokens.spaceMd),
         if (_methodType == 'banking') ...[
           TextField(controller: _bankNameController, decoration: const InputDecoration(labelText: 'Bank name')),
-          const SizedBox(height: 12),
+          SizedBox(height: tokens.spaceMd),
           TextField(
               controller: _accountNumberController, decoration: const InputDecoration(labelText: 'Account number')),
-          const SizedBox(height: 12),
+          SizedBox(height: tokens.spaceMd),
           TextField(controller: _swiftController, decoration: const InputDecoration(labelText: 'SWIFT code (optional)')),
-          const SizedBox(height: 12),
+          SizedBox(height: tokens.spaceMd),
           TextField(
               controller: _routingController,
               decoration: const InputDecoration(labelText: 'Branch / routing number (optional)')),
-          const SizedBox(height: 12),
+          SizedBox(height: tokens.spaceMd),
           TextField(controller: _bankCityController, decoration: const InputDecoration(labelText: 'Bank city (optional)')),
-          const SizedBox(height: 12),
+          SizedBox(height: tokens.spaceMd),
           TextField(controller: _countryController, decoration: const InputDecoration(labelText: 'Country (optional)')),
         ] else ...[
           TextField(
@@ -273,14 +279,14 @@ class _AddPayoutMethodFormState extends ConsumerState<_AddPayoutMethodForm> {
             decoration: InputDecoration(labelText: '${_methodType == 'bkash' ? 'bKash' : 'Nagad'} number'),
           ),
         ],
-        const SizedBox(height: 20),
+        SizedBox(height: tokens.spaceLg),
         Row(
           children: [
             if (widget.canCancel) ...[
-              Expanded(child: AppOutlinedButton(label: 'Cancel', onPressed: widget.onCancel)),
-              const SizedBox(width: 12),
+              Expanded(child: UAButton.ghost(label: 'Cancel', onPressed: widget.onCancel)),
+              SizedBox(width: tokens.spaceMd),
             ],
-            Expanded(child: AppButton(label: 'Save method', onPressed: _submit, isLoading: _busy)),
+            Expanded(child: UAButton.primary(label: 'Save method', onPressed: _submit, isLoading: _busy)),
           ],
         ),
       ],

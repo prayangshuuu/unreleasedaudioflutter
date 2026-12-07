@@ -4,10 +4,12 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'system_settings_models.dart';
 import 'system_settings_repository.dart';
@@ -228,49 +230,51 @@ class _SettingsBodyState extends ConsumerState<_SettingsBody> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
+
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
       children: [
         SectionCard(
           title: 'General',
           child: Column(
             children: [
               TextField(controller: _appName, decoration: const InputDecoration(labelText: 'App name')),
-              const SizedBox(height: 10),
+              SizedBox(height: tokens.spaceMd),
               TextField(controller: _supportEmail, decoration: const InputDecoration(labelText: 'Support email')),
-              const SizedBox(height: 10),
+              SizedBox(height: tokens.spaceMd),
               TextField(
                 controller: _defaultCurrency,
                 textCapitalization: TextCapitalization.characters,
                 maxLength: 3,
                 decoration: const InputDecoration(labelText: 'Default currency (e.g. USD)'),
               ),
-              const SizedBox(height: 4),
-              AppButton(label: 'Save general', isLoading: _isSaving('general'), onPressed: _saveGeneral),
+              SizedBox(height: tokens.spaceXs),
+              UAButton.primary(label: 'Save general', isLoading: _isSaving('general'), onPressed: _saveGeneral),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: tokens.spaceBase),
         SectionCard(
           title: 'Email (SMTP)',
           child: Column(
             children: [
               TextField(controller: _smtpHost, decoration: const InputDecoration(labelText: 'SMTP host')),
-              const SizedBox(height: 10),
+              SizedBox(height: tokens.spaceMd),
               TextField(
                 controller: _smtpPort,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'SMTP port'),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: tokens.spaceMd),
               TextField(controller: _smtpUsername, decoration: const InputDecoration(labelText: 'SMTP username')),
-              const SizedBox(height: 10),
+              SizedBox(height: tokens.spaceMd),
               TextField(
                 controller: _smtpPassword,
                 obscureText: true,
                 decoration: const InputDecoration(labelText: 'SMTP password (leave blank to keep)'),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: tokens.spaceMd),
               DropdownButtonFormField<String>(
                 initialValue: _smtpEncryption,
                 decoration: const InputDecoration(labelText: 'Encryption'),
@@ -281,23 +285,23 @@ class _SettingsBodyState extends ConsumerState<_SettingsBody> {
                 ],
                 onChanged: (v) => setState(() => _smtpEncryption = v ?? _smtpEncryption),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: tokens.spaceMd),
               TextField(controller: _mailFromName, decoration: const InputDecoration(labelText: 'From name')),
-              const SizedBox(height: 10),
+              SizedBox(height: tokens.spaceMd),
               TextField(controller: _mailFromEmail, decoration: const InputDecoration(labelText: 'From email')),
-              const SizedBox(height: 4),
-              AppButton(label: 'Save email settings', isLoading: _isSaving('email'), onPressed: _saveEmail),
-              const SizedBox(height: 8),
-              AppOutlinedButton(
+              SizedBox(height: tokens.spaceXs),
+              UAButton.primary(label: 'Save email settings', isLoading: _isSaving('email'), onPressed: _saveEmail),
+              SizedBox(height: tokens.spaceSm),
+              UAButton.ghost(
                 label: 'Send test email',
-                icon: Icons.send_outlined,
+                icon: LucideIcons.send,
                 isLoading: _isSaving('test-email'),
                 onPressed: _sendTestEmail,
               ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: tokens.spaceBase),
         SectionCard(
           title: 'Billing',
           child: Column(
@@ -332,12 +336,12 @@ class _SettingsBodyState extends ConsumerState<_SettingsBody> {
                 value: _invoiceReminderEnabled,
                 onChanged: (v) => setState(() => _invoiceReminderEnabled = v),
               ),
-              const SizedBox(height: 4),
-              AppButton(label: 'Save billing', isLoading: _isSaving('billing'), onPressed: _saveBilling),
+              SizedBox(height: tokens.spaceXs),
+              UAButton.primary(label: 'Save billing', isLoading: _isSaving('billing'), onPressed: _saveBilling),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: tokens.spaceBase),
         SectionCard(
           title: 'Security',
           child: Column(
@@ -354,12 +358,12 @@ class _SettingsBodyState extends ConsumerState<_SettingsBody> {
                 value: _forceStrongPasswords,
                 onChanged: (v) => setState(() => _forceStrongPasswords = v),
               ),
-              const SizedBox(height: 4),
-              AppButton(label: 'Save security', isLoading: _isSaving('security'), onPressed: _saveSecurity),
+              SizedBox(height: tokens.spaceXs),
+              UAButton.primary(label: 'Save security', isLoading: _isSaving('security'), onPressed: _saveSecurity),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: tokens.spaceBase),
         SectionCard(
           title: 'Distribution',
           child: Column(
@@ -376,18 +380,18 @@ class _SettingsBodyState extends ConsumerState<_SettingsBody> {
                 value: _videoDistributionEnabled,
                 onChanged: (v) => setState(() => _videoDistributionEnabled = v),
               ),
-              const SizedBox(height: 4),
-              AppButton(label: 'Save distribution', isLoading: _isSaving('distribution'), onPressed: _saveDistribution),
+              SizedBox(height: tokens.spaceXs),
+              UAButton.primary(label: 'Save distribution', isLoading: _isSaving('distribution'), onPressed: _saveDistribution),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: tokens.spaceBase),
         SectionCard(
           title: 'Footer',
           child: Column(
             children: [
               TextField(controller: _footerTagline, decoration: const InputDecoration(labelText: 'Tagline')),
-              const SizedBox(height: 10),
+              SizedBox(height: tokens.spaceMd),
               TextField(controller: _footerCopyrightText, decoration: const InputDecoration(labelText: 'Copyright text')),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
@@ -396,18 +400,18 @@ class _SettingsBodyState extends ConsumerState<_SettingsBody> {
                 onChanged: (v) => setState(() => _footerShowSocial = v),
               ),
               TextField(controller: _footerFacebookUrl, decoration: const InputDecoration(labelText: 'Facebook URL')),
-              const SizedBox(height: 10),
+              SizedBox(height: tokens.spaceMd),
               TextField(controller: _footerTwitterUrl, decoration: const InputDecoration(labelText: 'Twitter/X URL')),
-              const SizedBox(height: 10),
+              SizedBox(height: tokens.spaceMd),
               TextField(controller: _footerInstagramUrl, decoration: const InputDecoration(labelText: 'Instagram URL')),
-              const SizedBox(height: 10),
+              SizedBox(height: tokens.spaceMd),
               TextField(controller: _footerYoutubeUrl, decoration: const InputDecoration(labelText: 'YouTube URL')),
-              const SizedBox(height: 12),
-              AppButton(label: 'Save footer', isLoading: _isSaving('footer'), onPressed: _saveFooter),
+              SizedBox(height: tokens.spaceMd),
+              UAButton.primary(label: 'Save footer', isLoading: _isSaving('footer'), onPressed: _saveFooter),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: tokens.spaceBase),
         SectionCard(
           title: 'Plan limits (RBAC)',
           child: Column(
@@ -417,51 +421,51 @@ class _SettingsBodyState extends ConsumerState<_SettingsBody> {
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'Artist role: max labels'),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: tokens.spaceMd),
               TextField(
                 controller: _roleArtistMaxArtists,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'Artist role: max artists'),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: tokens.spaceMd),
               TextField(
                 controller: _roleLabelMaxLabels,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'Label role: max labels'),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: tokens.spaceMd),
               TextField(
                 controller: _roleLabelMaxArtists,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'Label role: max artists'),
               ),
-              const SizedBox(height: 12),
-              AppButton(label: 'Save plan limits', isLoading: _isSaving('roles'), onPressed: _saveRoles),
+              SizedBox(height: tokens.spaceMd),
+              UAButton.primary(label: 'Save plan limits', isLoading: _isSaving('roles'), onPressed: _saveRoles),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: tokens.spaceBase),
         SectionCard(
           title: 'Backup',
           child: Column(
             children: [
-              AppOutlinedButton(
+              UAButton.ghost(
                 label: 'Export settings (JSON)',
-                icon: Icons.file_download_outlined,
+                icon: LucideIcons.download,
                 isLoading: _isSaving('export'),
                 onPressed: _exportSettings,
               ),
-              const SizedBox(height: 8),
-              AppOutlinedButton(
+              SizedBox(height: tokens.spaceSm),
+              UAButton.ghost(
                 label: 'Import settings from JSON',
-                icon: Icons.file_upload_outlined,
+                icon: LucideIcons.upload,
                 isLoading: _isSaving('import'),
                 onPressed: _importSettings,
               ),
             ],
           ),
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: tokens.spaceLg),
       ],
     );
   }

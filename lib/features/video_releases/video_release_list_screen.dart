@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/auth/auth_provider.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'video_release_model.dart';
 import 'video_release_repository.dart';
@@ -51,21 +54,22 @@ class _VideoReleaseListScreenState extends ConsumerState<VideoReleaseListScreen>
 
     if (!isAdmin) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Video Releases')),
+        appBar: AppBar(title: const Text('Video releases')),
         body: const EmptyState(
-          icon: Icons.lock_outline_rounded,
-          title: 'Staff only',
-          subtitle: 'Video releases are managed by platform staff. Manage your own video release from its release detail page.',
+          icon: LucideIcons.lock,
+          title: 'Staff only.',
+          subtitle: 'Video releases are managed by staff. Edit yours from its release page.',
         ),
       );
     }
 
+    final tokens = context.ua;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Video Releases'),
+        title: const Text('Video releases'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(LucideIcons.plus, size: UAIconSize.md),
             tooltip: 'New video release',
             onPressed: () async {
               final created = await context.push<bool>('/video-releases/new');
@@ -77,7 +81,7 @@ class _VideoReleaseListScreenState extends ConsumerState<VideoReleaseListScreen>
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            padding: EdgeInsets.only(left: tokens.screenHorizontal, top: tokens.spaceMd, right: tokens.screenHorizontal),
             child: DropdownButtonFormField<String>(
               initialValue: _status,
               decoration: const InputDecoration(labelText: 'Status', isDense: true),
@@ -95,13 +99,13 @@ class _VideoReleaseListScreenState extends ConsumerState<VideoReleaseListScreen>
             child: PaginatedListView<VideoReleaseModel>(
               key: _listKey,
               fetchPage: (page) => ref.read(videoReleaseRepositoryProvider).list(page: page, status: _status),
-              emptyIcon: Icons.movie_creation_outlined,
-              emptyTitle: 'No video releases',
-              emptySubtitle: 'Video releases will show up here once created.',
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              emptyIcon: LucideIcons.film,
+              emptyTitle: 'No video releases yet.',
+              emptySubtitle: 'Video releases appear here once added.',
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                mainAxisSpacing: 20,
-                crossAxisSpacing: 16,
+                mainAxisSpacing: tokens.spaceLg,
+                crossAxisSpacing: tokens.spaceBase,
                 childAspectRatio: 0.72,
               ),
               itemBuilder: (context, release) => _VideoReleaseGridTile(
@@ -134,67 +138,41 @@ class _VideoReleaseGridTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final tokens = context.ua;
+    final textTheme = Theme.of(context).textTheme;
     final thumbnailUrl = release.video?.thumbnailUrl;
 
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(tokens.radiusLg),
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AspectRatio(
             aspectRatio: 1,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: thumbnailUrl != null
-                  ? Image.network(
-                      thumbnailUrl,
-                      fit: BoxFit.cover,
-                      loadingBuilder: (context, child, progress) => progress == null
-                          ? child
-                          : ColoredBox(
-                              color: theme.colorScheme.surfaceContainerHighest,
-                              child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                            ),
-                      errorBuilder: (context, error, stackTrace) => const _ThumbnailPlaceholder(),
-                    )
-                  : const _ThumbnailPlaceholder(),
+            child: UAPhoto(
+              networkUrl: thumbnailUrl,
+              semanticLabel: '${release.title} thumbnail',
+              fallbackIcon: LucideIcons.film,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: tokens.spaceSm),
           Text(
             release.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+            style: textTheme.titleSmall,
           ),
-          const SizedBox(height: 2),
+          SizedBox(height: tokens.spaceXs / 2),
           Text(
             subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+            style: textTheme.bodySmall?.copyWith(color: tokens.mutedInk),
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: tokens.spaceXs),
           StatusBadge(status: release.status),
         ],
-      ),
-    );
-  }
-}
-
-class _ThumbnailPlaceholder extends StatelessWidget {
-  const _ThumbnailPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: Theme.of(context).colorScheme.primaryContainer,
-      child: Icon(
-        Icons.movie_outlined,
-        size: 36,
-        color: Theme.of(context).colorScheme.onPrimaryContainer,
       ),
     );
   }

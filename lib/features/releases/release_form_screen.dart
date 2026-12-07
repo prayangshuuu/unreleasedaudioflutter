@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_provider.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'catalog_lookup.dart';
 import 'release_models.dart';
@@ -60,7 +63,7 @@ class ReleaseFormScreen extends ConsumerWidget {
     final dataAsync = ref.watch(_releaseFormDataProvider(releaseId));
 
     return Scaffold(
-      appBar: AppBar(title: Text(isEdit ? 'Edit Release' : 'New Release')),
+      appBar: AppBar(title: Text(isEdit ? 'Edit release' : 'New release')),
       body: AsyncValueView(
         value: dataAsync,
         onRetry: () => ref.invalidate(_releaseFormDataProvider(releaseId)),
@@ -97,35 +100,36 @@ class _CustomerCreateDraftScreenState extends ConsumerState<_CustomerCreateDraft
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return Scaffold(
-      appBar: AppBar(title: const Text('New Release')),
+      appBar: AppBar(title: const Text('New release')),
       body: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(tokens.spaceLg),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.library_music_outlined, size: 64),
-            const SizedBox(height: 16),
+            const UAIcon(LucideIcons.disc3, size: UAIconScale.xl),
+            SizedBox(height: tokens.spaceBase),
             Text('Start a new release', style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
-            const SizedBox(height: 8),
+            SizedBox(height: tokens.spaceSm),
             Text(
-              'We\'ll create a draft first — you\'ll fill in the details, artwork/video, and tracks next.',
-              style: Theme.of(context).textTheme.bodyMedium,
+              'We\'ll open a draft first. Add artwork, audio, and tracks next.',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: tokens.mutedInk),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 24),
-            AppButton(
-              label: 'Create audio release',
+            SizedBox(height: tokens.spaceLg),
+            UAButton.primary(
+              label: 'New audio release',
               isLoading: _busy,
               onPressed: () => _createDraft('audio'),
-              icon: Icons.album_outlined,
+              icon: LucideIcons.disc3,
             ),
-            const SizedBox(height: 12),
-            AppButton(
-              label: 'Create video release',
+            SizedBox(height: tokens.spaceMd),
+            UAButton.secondary(
+              label: 'New video release',
               isLoading: _busy,
               onPressed: () => _createDraft('video'),
-              icon: Icons.movie_outlined,
+              icon: LucideIcons.film,
             ),
           ],
         ),
@@ -213,7 +217,7 @@ class _ReleaseInfoFormState extends ConsumerState<_ReleaseInfoForm> {
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_labelId == null || _primaryGenreId == null || _languageId == null || _releaseDate == null) {
-      showAppSnackBar(context, 'Please fill in label, genre, language, and release date.', isError: true);
+      showAppSnackBar(context, 'Fill in label, genre, language, and release date.', isError: true);
       return;
     }
 
@@ -273,12 +277,13 @@ class _ReleaseInfoFormState extends ConsumerState<_ReleaseInfoForm> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return AbsorbPointer(
       absorbing: _busy,
       child: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
           children: [
             if (widget.isAdminCreate) ...[
               TextFormField(
@@ -287,21 +292,21 @@ class _ReleaseInfoFormState extends ConsumerState<_ReleaseInfoForm> {
                 decoration: const InputDecoration(labelText: 'Owner user ID'),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: tokens.spaceMd),
             ],
             TextFormField(
               controller: _titleController,
               decoration: const InputDecoration(labelText: 'Title'),
               validator: (v) => (v == null || v.trim().isEmpty) ? 'Title is required' : null,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             DropdownButtonFormField<String>(
               initialValue: _type,
               decoration: const InputDecoration(labelText: 'Type'),
               items: releaseTypes.map((t) => DropdownMenuItem(value: t, child: Text(t.toUpperCase()))).toList(),
               onChanged: (v) => setState(() => _type = v ?? _type),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             DropdownButtonFormField<String>(
               initialValue: _labelId,
               decoration: const InputDecoration(labelText: 'Label'),
@@ -309,7 +314,7 @@ class _ReleaseInfoFormState extends ConsumerState<_ReleaseInfoForm> {
               onChanged: (v) => setState(() => _labelId = v),
               validator: (v) => v == null ? 'Required' : null,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             DropdownButtonFormField<String>(
               initialValue: _primaryGenreId,
               decoration: const InputDecoration(labelText: 'Primary genre'),
@@ -321,7 +326,7 @@ class _ReleaseInfoFormState extends ConsumerState<_ReleaseInfoForm> {
               validator: (v) => v == null ? 'Required' : null,
             ),
             if (_secondaryGenreOptions.isNotEmpty) ...[
-              const SizedBox(height: 12),
+              SizedBox(height: tokens.spaceMd),
               DropdownButtonFormField<String>(
                 initialValue: _secondaryGenreId,
                 decoration: const InputDecoration(labelText: 'Sub-genre (optional)'),
@@ -332,7 +337,7 @@ class _ReleaseInfoFormState extends ConsumerState<_ReleaseInfoForm> {
                 onChanged: (v) => setState(() => _secondaryGenreId = v),
               ),
             ],
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             DropdownButtonFormField<String>(
               initialValue: _languageId,
               decoration: const InputDecoration(labelText: 'Language'),
@@ -340,56 +345,60 @@ class _ReleaseInfoFormState extends ConsumerState<_ReleaseInfoForm> {
               onChanged: (v) => setState(() => _languageId = v),
               validator: (v) => v == null ? 'Required' : null,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: tokens.spaceMd),
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Release date'),
               subtitle: Text(_releaseDate != null ? _isoDate(_releaseDate!) : 'Not set'),
-              trailing: const Icon(Icons.calendar_today_outlined),
+              trailing: const Icon(LucideIcons.calendar, size: UAIconSize.md),
               onTap: _pickReleaseDate,
             ),
             if (!widget.isAdminCreate) ...[
-              const Divider(height: 32),
+              Divider(height: tokens.spaceXl),
               TextFormField(
                 controller: _copyrightHolderController,
                 decoration: const InputDecoration(labelText: 'Copyright holder (℗ line)'),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: tokens.spaceMd),
               TextFormField(
                 controller: _copyrightYearController,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'Copyright year'),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: tokens.spaceMd),
               TextFormField(
                 controller: _productionHolderController,
                 decoration: const InputDecoration(labelText: 'Production holder'),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: tokens.spaceMd),
               TextFormField(
                 controller: _productionYearController,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'Production year'),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: tokens.spaceMd),
               TextFormField(
                 controller: _upcController,
                 decoration: const InputDecoration(labelText: 'UPC (optional, 12 digits)'),
               ),
             ],
-            const SizedBox(height: 8),
+            SizedBox(height: tokens.spaceSm),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Previously released'),
               value: _previouslyReleased,
               onChanged: (v) => setState(() => _previouslyReleased = v),
             ),
-            const SizedBox(height: 24),
-            AppButton(label: widget.isAdminCreate ? 'Create release' : 'Save', isLoading: _busy, onPressed: _submit),
+            SizedBox(height: tokens.spaceLg),
+            UAButton.primary(
+              label: widget.isAdminCreate ? 'Create release' : 'Save',
+              isLoading: _busy,
+              onPressed: _submit,
+            ),
           ],
         ),
       ),

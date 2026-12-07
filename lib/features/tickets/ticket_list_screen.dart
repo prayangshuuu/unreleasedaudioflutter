@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/auth/auth_provider.dart';
+import '../../core/theme/ua_spacing.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import 'ticket_models.dart';
@@ -23,15 +26,17 @@ class _TicketListScreenState extends ConsumerState<TicketListScreen> {
   Widget build(BuildContext context) {
     final user = ref.watch(authProvider).user;
     final isAdmin = user?.isAdmin ?? false;
+    final tokens = context.ua;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Support Tickets')),
+      appBar: AppBar(title: const Text('Support tickets')),
       floatingActionButton: FloatingActionButton(
+        tooltip: 'New ticket',
         onPressed: () async {
           final created = await context.push<bool>('/tickets/new');
           if (created == true) _listKey.currentState?.refresh();
         },
-        child: const Icon(Icons.add_rounded),
+        child: const Icon(LucideIcons.plus, size: UAIconSize.md),
       ),
       body: Column(
         children: [
@@ -40,7 +45,7 @@ class _TicketListScreenState extends ConsumerState<TicketListScreen> {
               height: 48,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceXs),
                 children: [
                   _FilterChip(
                     label: 'All',
@@ -67,9 +72,9 @@ class _TicketListScreenState extends ConsumerState<TicketListScreen> {
               key: _listKey,
               fetchPage: (page) =>
                   ref.read(ticketRepositoryProvider).list(page: page, status: _statusFilter),
-              emptyIcon: Icons.support_agent_rounded,
-              emptyTitle: 'No support tickets',
-              emptySubtitle: 'Open a new ticket if you need help.',
+              emptyIcon: LucideIcons.lifeBuoy,
+              emptyTitle: 'No support tickets yet.',
+              emptySubtitle: 'Open a ticket if you need help.',
               itemBuilder: (context, ticket) => Card(
                 child: ListTile(
                   title: Text(ticket.subject, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -102,7 +107,7 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: EdgeInsets.only(right: context.ua.spaceSm),
       child: ChoiceChip(
         label: Text(label),
         selected: selected,

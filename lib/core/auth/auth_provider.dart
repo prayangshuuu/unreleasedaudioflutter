@@ -125,7 +125,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     await _tokenStorage.deleteToken();
     state = const AuthState(
       status: AuthStatus.unauthenticated,
-      errorMessage: 'Your session expired. Please log in again.',
+      errorMessage: 'Session expired. Log in again.',
     );
   }
 

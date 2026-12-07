@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/ua_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'models/royalty_entry.dart';
 import 'models/royalty_release.dart';
@@ -144,13 +146,14 @@ class _AdminRoyaltyEntryScreenState extends ConsumerState<AdminRoyaltyEntryScree
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.ua;
     return Scaffold(
       appBar: AppBar(
         title: Text(_formData?.releaseTitle ?? 'Royalty entry'),
         actions: [
           if (_formData != null)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: EdgeInsets.symmetric(horizontal: tokens.spaceSm),
               child: Center(
                 child: DropdownButton<int>(
                   value: _year,
@@ -173,7 +176,7 @@ class _AdminRoyaltyEntryScreenState extends ConsumerState<AdminRoyaltyEntryScree
           ? const LoadingState()
           : _error != null
               ? ErrorState(
-                  message: _error is ApiException ? (_error as ApiException).message : 'Failed to load.',
+                  message: _error is ApiException ? (_error as ApiException).message : 'Couldn\'t load this. Try again.',
                   onRetry: () => _load(year: _year),
                 )
               : _buildForm(context, _formData!),
@@ -181,22 +184,25 @@ class _AdminRoyaltyEntryScreenState extends ConsumerState<AdminRoyaltyEntryScree
           ? null
           : SafeArea(
               child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: AppButton(label: 'Save royalties', onPressed: _submit, isLoading: _saving),
+                padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
+                child: UAButton.primary(label: 'Save royalties', onPressed: _submit, isLoading: _saving),
               ),
             ),
     );
   }
 
   Widget _buildForm(BuildContext context, RoyaltyEntryFormData data) {
+    final tokens = context.ua;
+    final textTheme = Theme.of(context).textTheme;
+
     if (data.tracks.isEmpty) {
-      return const EmptyState(icon: Icons.music_off_outlined, title: 'This release has no tracks yet.');
+      return const EmptyState(icon: LucideIcons.music, title: 'No tracks on this release yet.');
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+      padding: EdgeInsets.fromLTRB(tokens.screenHorizontal, tokens.spaceBase, tokens.screenHorizontal, tokens.spaceXxxl + tokens.spaceXl),
       itemCount: data.tracks.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 12),
+      separatorBuilder: (context, index) => SizedBox(height: tokens.spaceMd),
       itemBuilder: (context, index) {
         final track = data.tracks[index];
         return SectionCard(
@@ -209,33 +215,33 @@ class _AdminRoyaltyEntryScreenState extends ConsumerState<AdminRoyaltyEntryScree
                 TableRow(children: [
                   for (final label in kRoyaltyMonthLabels)
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                      child: Text(label, style: Theme.of(context).textTheme.labelSmall, textAlign: TextAlign.center),
+                      padding: EdgeInsets.all(tokens.spaceXs),
+                      child: Text(label, style: textTheme.labelSmall, textAlign: TextAlign.center),
                     ),
                 ]),
                 TableRow(children: [
                   for (final m in kRoyaltyMonths)
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      padding: EdgeInsets.symmetric(horizontal: tokens.spaceXs, vertical: tokens.spaceXs),
                       child: TextField(
                         controller: _dollarControllers[track.id]![m],
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         textAlign: TextAlign.center,
                         decoration: const InputDecoration(prefixText: r'$', isDense: true),
-                        style: const TextStyle(fontSize: 12),
+                        style: textTheme.bodySmall,
                       ),
                     ),
                 ]),
                 TableRow(children: [
                   for (final m in kRoyaltyMonths)
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      padding: EdgeInsets.symmetric(horizontal: tokens.spaceXs, vertical: tokens.spaceXs),
                       child: TextField(
                         controller: _streamControllers[track.id]![m],
                         keyboardType: TextInputType.number,
                         textAlign: TextAlign.center,
                         decoration: const InputDecoration(hintText: 'streams', isDense: true),
-                        style: const TextStyle(fontSize: 12),
+                        style: textTheme.bodySmall,
                       ),
                     ),
                 ]),

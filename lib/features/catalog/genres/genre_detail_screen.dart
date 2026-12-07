@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/auth/auth_provider.dart';
+import '../../../core/theme/ua_tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import '../shared/parent_child_dialog.dart';
 import 'genre_model.dart';
@@ -71,6 +73,7 @@ class GenreDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isAdmin = ref.watch(authProviderUserOrThrow).isAdmin;
     final genreAsync = ref.watch(_genreDetailProvider(genreId));
+    final tokens = context.ua;
 
     return Scaffold(
       appBar: AppBar(
@@ -80,8 +83,8 @@ class GenreDetailScreen extends ConsumerWidget {
             genreAsync.maybeWhen(
               data: (genre) => Row(
                 children: [
-                  IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => _edit(context, ref, genre)),
-                  IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => _delete(context, ref, genre)),
+                  IconButton(icon: const Icon(LucideIcons.pencil), onPressed: () => _edit(context, ref, genre)),
+                  IconButton(icon: const Icon(LucideIcons.trash2), onPressed: () => _delete(context, ref, genre)),
                 ],
               ),
               orElse: () => const SizedBox.shrink(),
@@ -92,7 +95,7 @@ class GenreDetailScreen extends ConsumerWidget {
         value: genreAsync,
         onRetry: () => ref.invalidate(_genreDetailProvider(genreId)),
         data: (genre) => ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(horizontal: tokens.screenHorizontal, vertical: tokens.spaceBase),
           children: [
             SectionCard(
               title: genre.name,
@@ -104,14 +107,21 @@ class GenreDetailScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: tokens.spaceBase),
             Text('Sub-genres', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
+            SizedBox(height: tokens.spaceSm),
             if (genre.subGenres.isEmpty)
-              const EmptyState(icon: Icons.list_alt_outlined, title: 'No sub-genres yet')
+              const EmptyState(icon: LucideIcons.listChecks, title: 'No sub-genres yet')
             else
-              ...genre.subGenres.map((s) => Card(
-                    child: ListTile(title: Text(s.name), subtitle: Text(s.slug)),
+              ...genre.subGenres.map((s) => Padding(
+                    padding: EdgeInsets.only(bottom: tokens.spaceSm),
+                    child: UACard(
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(s.name),
+                        subtitle: Text(s.slug),
+                      ),
+                    ),
                   )),
           ],
         ),
